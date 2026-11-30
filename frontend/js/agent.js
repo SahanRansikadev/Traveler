@@ -5,12 +5,16 @@ const agentBookingsList = document.getElementById("agentBookings");
 const agentServicesList = document.getElementById("agentServices");
 const agentServiceForm = document.getElementById("agentServiceForm");
 const agentServiceFormError = document.getElementById("agentServiceFormError");
-const agentProfileForm = document.getElementById("agentProfileForm");
+const agentProfileForm = document.getElementById("agentServiceRequestForm");
 const agentProfileFormError = document.getElementById("agentProfileFormError");
+const agentServiceRequestHistory = document.getElementById("agentServiceRequestHistory");
 
 let agency = null;
 let bookings = [];
 let services = [];
+let serviceRequests = [];
+let agentName = "";
+let agentEmail = "";
 let editingServiceId = "";
 
 function showAgentError(message) {
@@ -70,32 +74,106 @@ function updateStats() {
 }
 
 function renderAgency() {
-    document.getElementById("agencyName").textContent = agency.name;
-    document.title = `${agency.name} | Agency dashboard`;
-    document.getElementById("agencyMeta").textContent = agency.location;
-    document.getElementById("agencyEmail").textContent = `Email: ${agency.email}`;
-    document.getElementById("agencyPhone").textContent = `Phone: ${agency.phone}`;
-    document.getElementById("agencyLocation").textContent = `Location: ${agency.location}`;
-    document.getElementById("agencyRegistrationName").textContent =
-        `Registered name: ${agency.registrationName || "Not provided"}`;
-    document.getElementById("agencyServiceTypes").textContent =
-        `Service types: ${agency.serviceTypes.map((type) => type[0].toUpperCase() + type.slice(1)).join(", ")}`;
-    document.getElementById("agencyDescription").textContent = agency.description;
-    document.getElementById("agentProfileCompany").value = agency.name;
-    document.getElementById("agentProfileRegistrationName").value = agency.registrationName || "";
-    document.getElementById("agentProfileEmail").value = agency.email;
-    document.getElementById("agentProfilePhone").value = agency.phone === "Not provided" ? "" : agency.phone;
-    document.getElementById("agentProfileLocation").value =
-        agency.location === "Not provided" ? "" : agency.location;
-    document.getElementById("agentProfileDescription").value = agency.description;
+    const hasAgency = Boolean(agency);
+    const hasPendingRequest = serviceRequests.some((serviceRequest) => serviceRequest.status === "PENDING");
+    const serviceLabels = { hotel: "Hotel", transport: "Transport", travel: "Travel" };
+    document.getElementById("agencyName").textContent = hasAgency ? agency.name : "Agent dashboard";
+    document.title = `${hasAgency ? agency.name : "Agent"} | Agency dashboard`;
+    document.getElementById("agencyMeta").textContent = hasAgency
+        ? agency.location
+        : "Submit your company details for approval to manage agency services.";
+    document.getElementById("agencyEmail").textContent = hasAgency
+        ? `Email: ${agency.email}`
+        : "Your agency profile will appear here after approval.";
+    document.getElementById("agencyPhone").textContent = hasAgency ? `Phone: ${agency.phone}` : "";
+    document.getElementById("agencyLocation").textContent = hasAgency ? `Location: ${agency.location}` : "";
+    document.getElementById("agencyRegistrationName").textContent = hasAgency
+        ? `Registered name: ${agency.registrationName || "Not provided"}`
+        : "";
+    document.getElementById("agencyServiceTypes").textContent = hasAgency
+        ? `Service types: ${agency.serviceTypes.map((type) => serviceLabels[type] || type).join(", ")}`
+        : "";
+    document.getElementById("agencyDescription").textContent = hasAgency ? agency.description : "";
+    document.getElementById("agentApprovedProfile").hidden = !hasAgency;
+    if (hasAgency) {
+        document.getElementById("agentApprovedCompany").textContent = agency.name;
+        document.getElementById("agentApprovedEmail").textContent = `Email: ${agency.email}`;
+        document.getElementById("agentApprovedPhone").textContent = `Phone: ${agency.phone}`;
+        document.getElementById("agentApprovedLocation").textContent = `Location: ${agency.location}`;
+        document.getElementById("agentApprovedRegistration").textContent =
+            `Registered name: ${agency.registrationName || "Not provided"}`;
+        document.getElementById("agentApprovedServices").textContent =
+            `Confirmed services: ${agency.serviceTypes.map((type) => serviceLabels[type] || type).join(", ")}`;
+    }
+
+    document.getElementById("agentRequestAgentName").value = agentName;
+    document.getElementById("agentRequestEmail").value = agentEmail;
+    document.getElementById("agentRequestCompany").value = hasAgency ? agency.name : "";
+    document.getElementById("agentRequestRegistrationName").value =
+        hasAgency ? agency.registrationName || "" : "";
+    document.getElementById("agentRequestPhone").value = hasAgency ? agency.phone : "";
+    document.getElementById("agentRequestLocation").value = hasAgency ? agency.location : "";
+    document.getElementById("agentRequestDescription").value = hasAgency ? agency.description : "";
+    document.getElementById("agentServiceRequestTitle").textContent = hasAgency
+        ? "Add new service types"
+        : "Request agency and service approval";
+    document.getElementById("agentServiceRequestSubmit").textContent = hasAgency
+        ? "Submit new services for approval"
+        : "Submit for approval";
+    agentProfileForm.hidden = hasAgency || hasPendingRequest;
+    document.getElementById("agentAddServices").hidden = !hasAgency || hasPendingRequest;
+    document.getElementById("agentServiceRequestCancel").hidden = !hasAgency;
+    const requestMessage = document.getElementById("agentServiceRequestMessage");
+    requestMessage.hidden = !hasPendingRequest;
+    requestMessage.textContent = hasPendingRequest
+        ? "Your service request is pending administrator approval."
+        : "";
+
+    const approvedTypes = new Set(agency ? agency.serviceTypes : []);
+    const pendingTypes = new Set(serviceRequests
+        .filter((serviceRequest) => serviceRequest.status === "PENDING")
+        .flatMap((serviceRequest) => serviceRequest.serviceTypes));
+    document.querySelectorAll("#agentRequestServiceTypes input[type=checkbox]").forEach((input) => {
+        input.checked = false;
+        input.disabled = approvedTypes.has(input.value) || pendingTypes.has(input.value);
+    });
+
+    document.querySelectorAll("[data-agent-view]").forEach((tab) => {
+        const restrictedView = tab.dataset.agentView === "bookings" || tab.dataset.agentView === "services";
+        tab.hidden = restrictedView && !hasAgency;
+    });
     const categorySelect = document.getElementById("agentServiceCategory");
     categorySelect.replaceChildren();
-    const typeLabels = { hotel: "Hotel", transport: "Transport", travel: "Travel" };
-    agency.serviceTypes.forEach((type) => {
+    (agency ? agency.serviceTypes : []).forEach((type) => {
         const option = document.createElement("option");
         option.value = type;
-        option.textContent = typeLabels[type];
+        option.textContent = serviceLabels[type] || type;
         categorySelect.append(option);
+    });
+    renderServiceRequestHistory();
+}
+
+function renderServiceRequestHistory() {
+    agentServiceRequestHistory.replaceChildren();
+    serviceRequests.forEach((serviceRequest) => {
+        const card = document.createElement("article");
+        card.className = "admin-service-card";
+        const heading = document.createElement("div");
+        heading.className = "admin-card-heading";
+        const statusLabel = serviceRequest.status === "APPROVED"
+            ? "Confirmed"
+            : serviceRequest.status[0] + serviceRequest.status.slice(1).toLowerCase();
+        heading.append(
+            createTextElement("h3", "", serviceRequest.companyName),
+            createTextElement("span", "admin-booking-type", statusLabel)
+        );
+        card.append(
+            heading,
+            createTextElement("p", "", `Requested services: ${serviceRequest.serviceTypes.join(", ")}`),
+            createTextElement("p", "", `Registered name: ${serviceRequest.registrationName}`),
+            createTextElement("p", "", `Location: ${serviceRequest.location}`)
+        );
+        agentServiceRequestHistory.append(card);
     });
 }
 
@@ -266,13 +344,17 @@ function renderServices() {
 
 async function loadDashboard() {
     const result = await request("/agent", { cache: "no-store" });
-    if (!result || !result.agency || !Array.isArray(result.agency.serviceTypes)
-        || !Array.isArray(result.bookings) || !Array.isArray(result.services)) {
+    if (!result || (result.agency && !Array.isArray(result.agency.serviceTypes))
+        || !Array.isArray(result.bookings) || !Array.isArray(result.services)
+        || !Array.isArray(result.serviceRequests)) {
         throw new Error("The agency dashboard response is invalid.");
     }
+    agentName = result.agentName;
+    agentEmail = result.agentEmail;
     agency = result.agency;
     bookings = result.bookings;
-    services = result.services.filter((service) => agency.serviceTypes.includes(service.category));
+    serviceRequests = result.serviceRequests;
+    services = agency ? result.services.filter((service) => agency.serviceTypes.includes(service.category)) : [];
     agentError.hidden = true;
     renderAgency();
     renderBookings();
@@ -320,19 +402,26 @@ agentServiceForm.addEventListener("submit", async (event) => {
 agentProfileForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     agentProfileFormError.hidden = true;
-    const saveButton = document.getElementById("agentProfileSave");
+    const selectedServiceTypes = [...document.querySelectorAll("#agentRequestServiceTypes input:checked")]
+        .map((input) => input.value);
+    if (selectedServiceTypes.length === 0 || selectedServiceTypes.length > 3) {
+        agentProfileFormError.textContent = "Select between one and three service types.";
+        agentProfileFormError.hidden = false;
+        return;
+    }
+    const saveButton = document.getElementById("agentServiceRequestSubmit");
     saveButton.disabled = true;
     try {
-        await request("/agent/profile", {
-            method: "PUT",
+        await request("/agent/service-requests", {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                name: document.getElementById("agentProfileCompany").value.trim(),
-                registrationName: document.getElementById("agentProfileRegistrationName").value.trim(),
-                email: document.getElementById("agentProfileEmail").value.trim(),
-                phone: document.getElementById("agentProfilePhone").value.trim(),
-                location: document.getElementById("agentProfileLocation").value.trim(),
-                description: document.getElementById("agentProfileDescription").value.trim()
+                companyName: document.getElementById("agentRequestCompany").value.trim(),
+                registrationName: document.getElementById("agentRequestRegistrationName").value.trim(),
+                phone: document.getElementById("agentRequestPhone").value.trim(),
+                location: document.getElementById("agentRequestLocation").value.trim(),
+                description: document.getElementById("agentRequestDescription").value.trim(),
+                serviceTypes: selectedServiceTypes
             })
         });
         await loadDashboard();
@@ -346,6 +435,14 @@ agentProfileForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("agentServiceCancel").addEventListener("click", resetServiceForm);
+document.getElementById("agentAddServices").addEventListener("click", () => {
+    agentProfileForm.hidden = false;
+    agentProfileForm.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.getElementById("agentServiceRequestCancel").addEventListener("click", () => {
+    agentProfileForm.hidden = true;
+    agentProfileFormError.hidden = true;
+});
 document.querySelectorAll("[data-agent-view]").forEach((tab) => {
     tab.addEventListener("click", () => setActiveView(tab.dataset.agentView));
 });

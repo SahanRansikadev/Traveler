@@ -8,6 +8,7 @@
     --color-fg: #f5f5f5;
     --color-muted: #a3a3a3;
     --color-sun: #f0a53a;
+    --color-control: #000;
 
     --font-display: "Fraunces", Georgia, serif;
     --font-sans: "Plus Jakarta Sans", sans-serif;
@@ -63,7 +64,7 @@ h1, h2, h3 {
 }
 
 ::-webkit-scrollbar-track {
-    background: #000;
+    background: var(--color-control);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -203,13 +204,13 @@ h1, h2, h3 {
 }
 
 .nav-signin:hover {
-    background: black;
+    background: var(--color-control);
     color: var(--color-sun);
 }
 
 .nav-button:hover,
 .primary-button:hover {
-    background: black;
+    background: var(--color-control);
     color: var(--color-sun);
 }
 
@@ -546,7 +547,7 @@ h1, h2, h3 {
     padding: 40px 20px;
     text-align: center;
     border-top: 1px solid var(--color-line);
-    background: #000;
+    background: var(--color-control);
     color: var(--color-muted);
     font-size: 14px;
 }

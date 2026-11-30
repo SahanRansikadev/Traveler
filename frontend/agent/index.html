@@ -8,8 +8,9 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/agent.css">
+    <link rel="stylesheet" href="../css/light-theme.css">
 </head>
-<body>
+<body class="light-theme">
     <header class="admin-header">
         <a href="../index.html" class="logo">Traveler</a>
         <div class="admin-identity">
@@ -47,7 +48,7 @@
                 <p id="agencyRegistrationName"></p>
                 <p id="agencyServiceTypes"></p>
                 <p id="agencyDescription"></p>
-                <p class="admin-muted">Update your company and contact details from Agent profile.</p>
+                <p class="admin-muted">Your confirmed service types are enabled after administrator approval.</p>
             </section>
         </section>
 
@@ -117,30 +118,54 @@
             <div class="admin-section-heading">
                 <div>
                     <h2>Agent profile</h2>
-                    <p>Keep your registered business and contact details up to date.</p>
+                    <p>Submit your company details and service types for administrator approval.</p>
                 </div>
             </div>
-            <form id="agentProfileForm" class="admin-panel agent-profile-form">
-                <label>Company name
-                    <input id="agentProfileCompany" required maxlength="120">
-                </label>
-                <label>Registered name
-                    <input id="agentProfileRegistrationName" required maxlength="120">
+            <section id="agentApprovedProfile" class="admin-panel agent-profile" hidden>
+                <h3 id="agentApprovedCompany"></h3>
+                <p id="agentApprovedEmail"></p>
+                <p id="agentApprovedPhone"></p>
+                <p id="agentApprovedLocation"></p>
+                <p id="agentApprovedRegistration"></p>
+                <p id="agentApprovedServices"></p>
+            </section>
+            <div id="agentServiceRequestHistory" class="admin-service-list"></div>
+            <p id="agentServiceRequestMessage" class="admin-muted" hidden></p>
+            <button id="agentAddServices" class="admin-secondary-button" type="button" hidden>Add new services</button>
+            <form id="agentServiceRequestForm" class="admin-panel agent-profile-form" hidden>
+                <h3 id="agentServiceRequestTitle">Request service approval</h3>
+                <label>Agent name
+                    <input id="agentRequestAgentName" readonly>
                 </label>
                 <label>Contact email
-                    <input id="agentProfileEmail" type="email" required maxlength="254">
+                    <input id="agentRequestEmail" type="email" readonly>
+                </label>
+                <label>Company name
+                    <input id="agentRequestCompany" required maxlength="120">
+                </label>
+                <label>Registered name
+                    <input id="agentRequestRegistrationName" required maxlength="120">
                 </label>
                 <label>Contact phone
-                    <input id="agentProfilePhone" type="tel" required minlength="7" maxlength="25">
+                    <input id="agentRequestPhone" type="tel" required minlength="7" maxlength="25">
                 </label>
                 <label>Location
-                    <input id="agentProfileLocation" required maxlength="160">
+                    <input id="agentRequestLocation" required maxlength="160">
                 </label>
                 <label>About the company
-                    <textarea id="agentProfileDescription" rows="4" maxlength="2000"></textarea>
+                    <textarea id="agentRequestDescription" rows="4" maxlength="2000"></textarea>
                 </label>
+                <fieldset id="agentRequestServiceTypes" class="agent-service-type-options">
+                    <legend>Service types (select one to three)</legend>
+                    <label><input type="checkbox" value="hotel"> Hotel</label>
+                    <label><input type="checkbox" value="transport"> Transport</label>
+                    <label><input type="checkbox" value="travel"> Travel</label>
+                </fieldset>
                 <p id="agentProfileFormError" class="admin-error" role="alert" hidden></p>
-                <button id="agentProfileSave" class="admin-primary-button" type="submit">Save profile</button>
+                <div class="admin-form-actions">
+                    <button id="agentServiceRequestSubmit" class="admin-primary-button" type="submit">Submit for approval</button>
+                    <button id="agentServiceRequestCancel" class="admin-secondary-button" type="button">Cancel</button>
+                </div>
             </form>
         </section>
     </main>

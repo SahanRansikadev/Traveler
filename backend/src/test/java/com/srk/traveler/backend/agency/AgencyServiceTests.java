@@ -101,28 +101,73 @@ class AgencyServiceTests {
     }
 
     @Test
-    void agentProfileStoresMultipleAllowedTypesAndRejectsUnassignedTypes() {
+    void agentMustReceiveApprovalBeforeManagingRequestedServiceTypes() {
         User agent = createAgent("agent@example.com");
-        Agency agency = agencyService.assignAgent(agent, List.of("hotel", "travel"));
+        AgentServiceRequest request = agencyService.submitServiceRequest(agent.getId(),
+                new AgencyService.AgentServiceRequestRequest(
+                        "Island Stays",
+                        "Island Stays (Pvt) Ltd",
+                        "0771234567",
+                        "Galle",
+                        "Boutique accommodation",
+                        List.of("hotel", "travel")
+                ));
 
+        assertEquals(AgentServiceRequestStatus.PENDING, request.getStatus());
+        assertEquals(java.util.Optional.empty(), agencyService.findOptionalForAgent(agent.getId()));
+
+        AgentServiceRequest approved = agencyService.reviewServiceRequest(request.getId(), true);
+        Agency agency = agencyService.findForAgent(agent.getId());
+        assertEquals(AgentServiceRequestStatus.APPROVED, approved.getStatus());
         assertEquals(List.of("hotel", "travel"), agency.getServiceTypes());
+        assertEquals("Island Stays (Pvt) Ltd", agency.getRegistrationName());
         assertThrows(
                 ResponseStatusException.class,
                 () -> agencyService.requireAllowedServiceType(agency, "transport")
         );
+    }
 
-        Agency updated = agencyService.updateAgentProfile(agent.getId(), new AgencyService.AgentProfileRequest(
-                "Island Stays",
-                "Island Stays (Pvt) Ltd",
-                "contact@island.example",
-                "0771234567",
-                "Galle",
-                "Boutique accommodation"
-        ));
-        assertEquals("Island Stays", updated.getName());
-        assertEquals("Island Stays (Pvt) Ltd", updated.getRegistrationName());
-        assertEquals("contact@island.example", updated.getEmail());
-        assertEquals(List.of("hotel", "travel"), updated.getServiceTypes());
+    @Test
+    void anAgentCanOnlyRequestUnapprovedServicesAndAtMostThreeTypes() {
+        User agent = createAgent("agent@example.com");
+        AgentServiceRequest request = agencyService.submitServiceRequest(agent.getId(),
+                new AgencyService.AgentServiceRequestRequest(
+                        "Island Stays", "Island Stays Ltd", "0771234567", "Galle", "", List.of("hotel")
+                ));
+        agencyService.reviewServiceRequest(request.getId(), true);
+
+        assertThrows(ResponseStatusException.class, () -> agencyService.submitServiceRequest(agent.getId(),
+                new AgencyService.AgentServiceRequestRequest(
+                        "Island Stays", "Island Stays Ltd", "0771234567", "Galle", "", List.of("hotel")
+                )));
+
+        AgentServiceRequest secondRequest = agencyService.submitServiceRequest(agent.getId(),
+                new AgencyService.AgentServiceRequestRequest(
+                        "Island Stays", "Island Stays Ltd", "0771234567", "Galle", "",
+                        List.of("transport", "travel")
+                ));
+        agencyService.reviewServiceRequest(secondRequest.getId(), true);
+        assertThrows(ResponseStatusException.class, () -> agencyService.submitServiceRequest(agent.getId(),
+                new AgencyService.AgentServiceRequestRequest(
+                        "Island Stays", "Island Stays Ltd", "0771234567", "Galle", "", List.of("travel")
+                )));
+        assertEquals(AgentServiceRequestStatus.APPROVED, secondRequest.getStatus());
+    }
+
+    @Test
+    void cancelledRequestDoesNotCreateAnAgencyAndCannotBeReviewedAgain() {
+        User agent = createAgent("agent@example.com");
+        AgentServiceRequest request = agencyService.submitServiceRequest(agent.getId(),
+                new AgencyService.AgentServiceRequestRequest(
+                        "Island Stays", "Island Stays Ltd", "0771234567", "Galle", "", List.of("hotel")
+                ));
+
+        AgentServiceRequest cancelled = agencyService.reviewServiceRequest(request.getId(), false);
+
+        assertEquals(AgentServiceRequestStatus.CANCELLED, cancelled.getStatus());
+        assertEquals(java.util.Optional.empty(), agencyService.findOptionalForAgent(agent.getId()));
+        assertThrows(ResponseStatusException.class,
+                () -> agencyService.reviewServiceRequest(request.getId(), true));
     }
 
     private User createAgent(String email) {

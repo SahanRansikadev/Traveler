@@ -64,6 +64,29 @@ public class AdminAgencyController {
         agencyService.delete(id);
     }
 
+    @GetMapping("/service-requests")
+    @Transactional(readOnly = true)
+    public ServiceRequestsResponse listServiceRequests(HttpServletRequest request) {
+        sessionUserResolver.requireAdmin(request);
+        return new ServiceRequestsResponse(agencyService.listServiceRequests().stream()
+                .map(AgentServiceRequestSummary::from)
+                .toList());
+    }
+
+    @PostMapping("/service-requests/{id}/approve")
+    @Transactional
+    public AgentServiceRequestSummary approveServiceRequest(@PathVariable Long id, HttpServletRequest request) {
+        sessionUserResolver.requireAdmin(request);
+        return AgentServiceRequestSummary.from(agencyService.reviewServiceRequest(id, true));
+    }
+
+    @PostMapping("/service-requests/{id}/cancel")
+    @Transactional
+    public AgentServiceRequestSummary cancelServiceRequest(@PathVariable Long id, HttpServletRequest request) {
+        sessionUserResolver.requireAdmin(request);
+        return AgentServiceRequestSummary.from(agencyService.reviewServiceRequest(id, false));
+    }
+
     public record AgencySummary(
             Long id,
             String name,
@@ -97,4 +120,41 @@ public class AdminAgencyController {
 
     public record AgenciesResponse(List<AgencySummary> agencies) {
     }
+
+    public record ServiceRequestsResponse(List<AgentServiceRequestSummary> serviceRequests) {
+    }
+
+    public record AgentServiceRequestSummary(
+            Long id,
+            Long agentUserId,
+            String agentName,
+            String agentEmail,
+            String companyName,
+            String registrationName,
+            String phone,
+            String location,
+            String description,
+            List<String> serviceTypes,
+            String status,
+            java.time.Instant createdAt
+    ) {
+        static AgentServiceRequestSummary from(AgentServiceRequest serviceRequest) {
+            User agent = serviceRequest.getAgent();
+            return new AgentServiceRequestSummary(
+                    serviceRequest.getId(),
+                    agent.getId(),
+                    agent.getName(),
+                    agent.getEmail(),
+                    serviceRequest.getCompanyName(),
+                    serviceRequest.getRegistrationName(),
+                    serviceRequest.getPhone(),
+                    serviceRequest.getLocation(),
+                    serviceRequest.getDescription(),
+                    serviceRequest.getServiceTypes(),
+                    serviceRequest.getStatus().name(),
+                    serviceRequest.getCreatedAt()
+            );
+        }
+    }
+
 }

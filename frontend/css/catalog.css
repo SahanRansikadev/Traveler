@@ -64,7 +64,7 @@
     padding: 12px 16px;
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 12px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     font: inherit;
 }
@@ -84,7 +84,7 @@
 
 .catalog-search button:hover,
 .flow-primary:hover {
-    background: #000;
+    background: var(--color-control);
     color: var(--color-sun);
 }
 
@@ -241,7 +241,7 @@
     padding: 12px 14px;
     border: 1px solid var(--color-line);
     border-radius: 12px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     font: inherit;
 }
@@ -252,7 +252,7 @@
 
 .flow-error {
     margin-top: 16px;
-    color: #fff;
+    color: var(--color-fg);
 }
 
 .flow-primary {

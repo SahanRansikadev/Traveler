@@ -11,10 +11,12 @@ const serviceFormError = document.getElementById("serviceFormError");
 const agencyForm = document.getElementById("agencyForm");
 const agencyFormError = document.getElementById("agencyFormError");
 const adminAgenciesList = document.getElementById("adminAgencies");
+const adminServiceRequestsList = document.getElementById("adminServiceRequests");
 
 let bookings = [];
 let services = [];
 let agencies = [];
+let serviceRequests = [];
 let users = [];
 let editingServiceId = "";
 let editingAgencyId = "";
@@ -390,55 +392,22 @@ function renderUsers() {
             option.selected = user.role === role;
             roleSelect.append(option);
         });
-        const serviceTypeSelect = document.createElement("select");
-        serviceTypeSelect.multiple = true;
-        serviceTypeSelect.setAttribute("aria-label", `Service types for ${user.name}`);
-        serviceTypeSelect.title = "Hold Ctrl (Windows) or Command (Mac) to select multiple types";
-        const serviceTypeLabels = { hotel: "Hotel", transport: "Transport", travel: "Travel" };
-        Object.entries(serviceTypeLabels).forEach(([value, label]) => {
-            const option = document.createElement("option");
-            option.value = value;
-            option.textContent = label;
-            option.selected = user.serviceTypes.includes(value);
-            serviceTypeSelect.append(option);
-        });
-        serviceTypeSelect.hidden = roleSelect.value !== "AGENT";
-        serviceTypeSelect.required = roleSelect.value === "AGENT";
         const saveButton = document.createElement("button");
         saveButton.type = "button";
         saveButton.className = "admin-primary-button";
         saveButton.textContent = "Save role";
         saveButton.disabled = true;
         const updateSaveState = () => {
-            serviceTypeSelect.hidden = roleSelect.value !== "AGENT";
-            serviceTypeSelect.required = roleSelect.value === "AGENT";
-            const selectedTypes = [...serviceTypeSelect.selectedOptions]
-                .map((option) => option.value)
-                .sort();
-            const currentTypes = [...user.serviceTypes].sort();
-            const typeChanged = selectedTypes.join(",") !== currentTypes.join(",");
-            saveButton.disabled = roleSelect.value === user.role
-                ? !typeChanged
-                : roleSelect.value === "AGENT" && selectedTypes.length === 0;
+            saveButton.disabled = roleSelect.value === user.role;
         };
-        roleSelect.addEventListener("change", () => {
-            updateSaveState();
-        });
-        serviceTypeSelect.addEventListener("change", updateSaveState);
+        roleSelect.addEventListener("change", updateSaveState);
         saveButton.addEventListener("click", async () => {
-            if (roleSelect.value === "AGENT" && serviceTypeSelect.selectedOptions.length === 0) {
-                showError("Select at least one service type for an agent.");
-                return;
-            }
             saveButton.disabled = true;
             try {
                 await request(`/admin/users/${user.id}/role`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        role: roleSelect.value,
-                        serviceTypes: [...serviceTypeSelect.selectedOptions].map((option) => option.value)
-                    })
+                    body: JSON.stringify({ role: roleSelect.value })
                 });
                 await loadUsers();
                 await loadAgencies();
@@ -465,7 +434,7 @@ function renderUsers() {
                 deleteButton.disabled = false;
             }
         });
-        card.append(details, roleSelect, serviceTypeSelect, saveButton, deleteButton);
+        card.append(details, roleSelect, saveButton, deleteButton);
         adminUsersList.append(card);
     });
 }
@@ -609,6 +578,69 @@ async function loadAgencies() {
     renderAgencyAgentOptions();
 }
 
+function renderServiceRequests() {
+    adminServiceRequestsList.replaceChildren();
+    document.getElementById("adminServiceRequestsEmpty").hidden = serviceRequests.length > 0;
+    serviceRequests.forEach((serviceRequest) => {
+        const card = document.createElement("article");
+        card.className = "admin-service-card";
+        const heading = document.createElement("div");
+        heading.className = "admin-card-heading";
+        const statusLabel = serviceRequest.status === "APPROVED"
+            ? "Confirmed"
+            : serviceRequest.status[0] + serviceRequest.status.slice(1).toLowerCase();
+        heading.append(
+            createTextElement("h3", "", serviceRequest.companyName),
+            createTextElement("span", "admin-booking-type", statusLabel)
+        );
+        card.append(
+            heading,
+            createTextElement("p", "", `Agent: ${serviceRequest.agentName} (${serviceRequest.agentEmail})`),
+            createTextElement("p", "", `Registered name: ${serviceRequest.registrationName}`),
+            createTextElement("p", "", `Contact: ${serviceRequest.phone}`),
+            createTextElement("p", "", `Location: ${serviceRequest.location}`),
+            createTextElement("p", "", `Requested services: ${serviceRequest.serviceTypes.join(", ")}`),
+            createTextElement("p", "", serviceRequest.description || "No company description provided.")
+        );
+
+        if (serviceRequest.status === "PENDING") {
+            const actions = document.createElement("div");
+            actions.className = "admin-form-actions";
+            ["approve", "cancel"].forEach((decision) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = decision === "approve" ? "admin-primary-button" : "admin-danger-button";
+                button.textContent = decision === "approve" ? "Approve" : "Cancel";
+                button.addEventListener("click", async () => {
+                    button.disabled = true;
+                    try {
+                        await request(`/admin/agencies/service-requests/${serviceRequest.id}/${decision}`, {
+                            method: "POST"
+                        });
+                        await Promise.all([loadServiceRequests(), loadAgencies(), loadUsers()]);
+                        clearError();
+                    } catch (error) {
+                        showError(error instanceof Error ? error.message : "Could not review the service request.");
+                        button.disabled = false;
+                    }
+                });
+                actions.append(button);
+            });
+            card.append(actions);
+        }
+        adminServiceRequestsList.append(card);
+    });
+}
+
+async function loadServiceRequests() {
+    const result = await request("/admin/agencies/service-requests", { cache: "no-store" });
+    if (!result || !Array.isArray(result.serviceRequests)) {
+        throw new Error("The agent service requests response is invalid.");
+    }
+    serviceRequests = result.serviceRequests;
+    renderServiceRequests();
+}
+
 serviceForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     serviceFormError.hidden = true;
@@ -741,7 +773,7 @@ async function initializeAdminDashboard() {
         adminUserName.textContent = `${session.name} · ADMIN`;
         adminAccessMessage.hidden = true;
         adminDashboard.hidden = false;
-        await Promise.all([loadBookings(), loadServices(), loadAgencies(), loadUsers()]);
+        await Promise.all([loadBookings(), loadServices(), loadAgencies(), loadUsers(), loadServiceRequests()]);
     } catch (error) {
         const message = error instanceof Error
             ? error.message

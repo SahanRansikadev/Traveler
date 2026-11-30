@@ -78,9 +78,7 @@ public class AdminUserController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The last administrator cannot be demoted.");
         }
 
-        if (requestedRole == UserRole.AGENT) {
-            agencyService.assignAgent(user, request.serviceTypes());
-        } else if (user.getRole() == UserRole.AGENT) {
+        if (requestedRole != UserRole.AGENT && user.getRole() == UserRole.AGENT) {
             agencyService.unassignAgent(user.getId());
         }
         user.setRole(requestedRole);

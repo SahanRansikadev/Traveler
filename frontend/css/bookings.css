@@ -70,7 +70,7 @@
 }
 
 .bookings-error {
-    color: #fff;
+    color: var(--color-fg);
 }
 
 .bookings-grid {
@@ -185,8 +185,8 @@
 }
 
 .booking-action-cancel:hover:not(:disabled) {
-    background: #fff;
-    color: #000;
+    background: var(--color-control);
+    color: var(--color-fg);
 }
 
 .booking-date-form {
@@ -202,7 +202,7 @@
     padding: 10px 12px;
     border: 1px solid var(--color-line);
     border-radius: 12px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     font: inherit;
 }

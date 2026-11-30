@@ -36,16 +36,39 @@
 }
 
 .agent-profile-form input,
-.agent-profile-form textarea {
+.agent-profile-form textarea,
+.agent-service-type-options {
     width: 100%;
     min-width: 0;
     padding: 10px 11px;
     border: 1px solid var(--color-line);
     border-radius: 9px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     font: inherit;
     font-size: 13px;
+}
+
+.agent-service-type-options {
+    display: grid;
+    gap: 10px;
+}
+
+.agent-service-type-options legend {
+    padding: 0 5px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.agent-service-type-options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.agent-service-type-options input {
+    width: auto;
+    accent-color: var(--color-sun);
 }
 
 @media (max-width: 580px) {

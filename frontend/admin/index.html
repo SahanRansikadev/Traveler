@@ -7,8 +7,9 @@
     <title>Admin dashboard | Traveler</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/light-theme.css">
 </head>
-<body>
+<body class="light-theme">
     <header class="admin-header">
         <a href="../index.html" class="logo">Traveler</a>
         <div class="admin-identity">
@@ -133,6 +134,15 @@
         <section id="view-agencies" class="admin-view" hidden>
             <div class="admin-section-heading">
                 <div>
+                    <h2>Service approval requests</h2>
+                    <p>Review agent-submitted services and approve or cancel each request.</p>
+                </div>
+            </div>
+            <div id="adminServiceRequests" class="admin-service-list"></div>
+            <p id="adminServiceRequestsEmpty" class="admin-muted" hidden>No agent service requests yet.</p>
+
+            <div class="admin-section-heading">
+                <div>
                     <h2>Manage agencies</h2>
                     <p>Create agency profiles and assign one AGENT account to each agency.</p>
                 </div>
@@ -182,7 +192,7 @@
             <div class="admin-section-heading">
                 <div>
                     <h2>User management</h2>
-                    <p>Manage accounts, assign service types to agents, and remove accounts.</p>
+                    <p>Manage account roles and remove accounts.</p>
                 </div>
             </div>
             <div id="adminUsers" class="admin-user-list"></div>
