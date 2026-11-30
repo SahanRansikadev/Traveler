@@ -20,10 +20,23 @@ async function loadNavigationSession() {
         }
 
         const session = await response.json();
-        if (session.authenticated && typeof session.name === "string") {
-            accountName.textContent = session.name;
-            signinButtons.hidden = true;
-            accountMenu.hidden = false;
+        if (session.authenticated) {
+            bookingLinks.forEach((link) => {
+                link.hidden = true;
+            });
+
+            if (typeof session.name === "string") {
+                accountName.textContent = session.name;
+                signinButtons.hidden = true;
+                accountMenu.hidden = false;
+            }
+        } else {
+            bookingLinks.forEach((link) => {
+                link.hidden = false;
+            });
+            signinButtons.hidden = false;
+            accountMenu.hidden = true;
+            accountName.textContent = "";
         }
     } catch (error) {
         console.error("Could not load the signed-in user.", error);
@@ -52,6 +65,21 @@ if (signoutButton) {
 
 void loadNavigationSession();
 
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+        void loadNavigationSession();
+    }
+});
+
+function openAuthentication(link) {
+    if (window.TravelerAuthModal &&
+        typeof window.TravelerAuthModal.open === "function" &&
+        window.TravelerAuthModal.open(link.href, link)) {
+        return;
+    }
+    window.location.assign(link.href);
+}
+
 bookingLinks.forEach((link) => {
     link.addEventListener("click", async (event) => {
         event.preventDefault();
@@ -78,10 +106,10 @@ bookingLinks.forEach((link) => {
                 return;
             }
         } catch (error) {
-            window.location.assign(link.href);
+            openAuthentication(link);
             return;
         }
 
-        window.location.assign(link.href);
+        openAuthentication(link);
     });
 });
