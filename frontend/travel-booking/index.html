@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Booking | Traveler</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/catalog.css">
+</head>
+<body>
+    <header class="catalog-site-header">
+        <nav class="catalog-site-nav" aria-label="Main navigation">
+            <a href="../index.html" class="logo">Traveler</a>
+            <div class="catalog-site-links">
+                <a href="../hotel-booking/index.html">Hotels</a>
+                <a href="../transport-booking/index.html">Transport</a>
+                <a href="index.html" aria-current="page">Travel</a>
+            </div>
+            <div class="nav-auth" id="nav-auth">
+                <a href="../signin/index.html" class="nav-signin">Sign in</a>
+                <a href="../signup/index.html" class="nav-button">Sign up</a>
+            </div>
+            <div class="nav-account" id="nav-account" hidden>
+                <span class="nav-user-name" id="nav-user-name"></span>
+                <a href="../booking/index.html" class="nav-account-link">My bookings</a>
+                <button type="button" class="nav-signout" id="nav-signout">Sign out</button>
+            </div>
+        </nav>
+    </header>
+    <main id="catalogRoot" class="catalog-main" data-category="travel" data-item-label="travel packages">
+        <a class="flow-back" href="../index.html">← Back to Traveler</a>
+        <h1>Travel Booking</h1>
+        <p id="catalogDestination" class="catalog-destination" aria-live="polite"></p>
+        <form id="catalogSearchForm" class="catalog-search">
+            <input id="catalogSearch" type="search" placeholder="Search travel packages or locations" aria-label="Search travel packages">
+            <button type="submit">Search</button>
+        </form>
+        <section id="catalogResults" class="catalog-grid" aria-label="Available travel packages"></section>
+        <p id="catalogEmpty" class="catalog-empty" hidden></p>
+    </main>
+    <footer class="footer">
+        <p class="footer-brand">Traveler</p>
+        <p class="footer-tagline">Hotels, transport and trip planning for Sri Lanka.</p>
+        <p class="footer-copyright">© 2026 Traveler</p>
+    </footer>
+    <script src="../js/navigation.js"></script>
+    <script src="../js/catalog-data.js"></script>
+    <script src="../js/catalog.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View and manage your Traveler bookings.">
+
+    <title>My bookings | Traveler</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/bookings.css">
+</head>
+<body>
+    <header class="booking-header">
+        <nav class="booking-nav" aria-label="Main navigation">
+            <a href="../index.html" class="logo">Traveler</a>
+            <div class="booking-nav-links">
+                <a href="../hotel-booking/index.html">Hotels</a>
+                <a href="../transport-booking/index.html">Transport</a>
+                <a href="../travel-booking/index.html">Travel</a>
+                <a href="../index.html#destinations">Destinations</a>
+                <a href="index.html" aria-current="page">My bookings</a>
+            </div>
+            <div class="nav-auth" id="nav-auth">
+                <a href="../signin/index.html" class="nav-signin">Sign in</a>
+                <a href="../signup/index.html" class="nav-button">Sign up</a>
+            </div>
+            <div class="nav-account" id="nav-account" hidden>
+                <span class="nav-user-name" id="nav-user-name"></span>
+                <button type="button" class="nav-signout" id="nav-signout">Sign out</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="bookings-main">
+        <div class="bookings-heading">
+            <p class="bookings-eyebrow">YOUR TRAVEL PLANS</p>
+            <h1>My bookings</h1>
+            <p class="bookings-intro">View, change dates, or cancel confirmed bookings.</p>
+        </div>
+
+        <p id="bookingsLoading" class="bookings-message" role="status">Loading bookings...</p>
+        <p id="bookingsError" class="bookings-message bookings-error" role="alert" hidden></p>
+
+        <section id="bookingsEmpty" class="bookings-empty" hidden>
+            <span class="empty-icon" aria-hidden="true">✦</span>
+            <h2>No bookings yet</h2>
+            <p>Choose a hotel, transport, or travel package to get started.</p>
+            <a href="../hotel-booking/index.html" class="browse-button">Browse hotels</a>
+        </section>
+
+        <section id="bookingsList" class="bookings-grid" aria-label="Your bookings" hidden></section>
+    </main>
+
+    <footer class="footer">
+        <p class="footer-brand">Traveler</p>
+        <p class="footer-tagline">Hotels, transport and trip planning for Sri Lanka.</p>
+        <p class="footer-copyright">© 2026 Traveler</p>
+    </footer>
+
+    <script src="../js/navigation.js"></script>
+    <script src="../js/bookings.js"></script>
+</body>
+</html>

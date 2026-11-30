@@ -28,12 +28,15 @@
 
             <ul class="nav-links">
                 <li><a href="#services">Services</a></li>
+                <li><a href="hotel-booking/index.html">Hotels</a></li>
+                <li><a href="transport-booking/index.html">Transport</a></li>
+                <li><a href="travel-booking/index.html">Travel</a></li>
                 <li><a href="#destinations">Destinations</a></li>
                 <li><a href="#about">About</a></li>
+                <li><a href="booking/index.html">My bookings</a></li>
             </ul>
 
-            <!-- AUTH BUTTONS -->
-            <div class="nav-auth">
+            <div class="nav-auth" id="nav-auth">
 
                 <a href="signin/index.html" class="nav-signin">
                     Sign in
@@ -43,6 +46,12 @@
                     Sign up
                 </a>
 
+            </div>
+
+            <div class="nav-account" id="nav-account" hidden>
+                <span class="nav-user-name" id="nav-user-name"></span>
+                <a href="booking/index.html" class="nav-account-link">My bookings</a>
+                <button type="button" class="nav-signout" id="nav-signout">Sign out</button>
             </div>
 
         </nav>
@@ -85,7 +94,9 @@
 
             <div class="hero-buttons">
 
-                <a href="signup/index.html" class="primary-button">
+                <a href="signin/index.html?redirect=../plan-booking/index.html"
+                   class="primary-button auth-booking-link"
+                   data-booking-url="plan-booking/index.html">
                     Get started
                 </a>
 
@@ -145,34 +156,37 @@
 
                 <div class="service-card">
 
-                    <h3>Hotel booking</h3>
+                    <h3><a href="hotel-booking/index.html">Hotel booking</a></h3>
 
                     <p>
                         Compare stays across Sri Lanka, from guesthouses
                         to beach resorts, and reserve a room for your dates.
                     </p>
+                    <a class="service-link" href="hotel-booking/index.html">Browse hotels</a>
 
                 </div>
 
                 <div class="service-card">
 
-                    <h3>Transport booking</h3>
+                    <h3><a href="transport-booking/index.html">Transport booking</a></h3>
 
                     <p>
                         Book trains, buses, cars with a driver or airport
                         transfers so every leg of the trip is covered.
                     </p>
+                    <a class="service-link" href="transport-booking/index.html">Browse transport</a>
 
                 </div>
 
                 <div class="service-card">
 
-                    <h3>Trip planning</h3>
+                    <h3><a href="travel-booking/index.html">Trip planning</a></h3>
 
                     <p>
                         Choose destinations, dates, stay and transport
                         in one planner and see your full itinerary before you pay.
                     </p>
+                    <a class="service-link" href="travel-booking/index.html">Browse travel packages</a>
 
                 </div>
 
@@ -283,14 +297,14 @@
                 in one planner.
             </p>
 
-            <a href="signup/index.html" class="primary-button">
+            <a href="signup/index.html?redirect=../plan-booking/index.html" class="primary-button">
                 Create an account
             </a>
 
             <p class="login-prompt">
                 Already have an account?
 
-                <a href="signin/index.html">
+                <a href="signin/index.html?redirect=../plan-booking/index.html">
                     Sign in
                 </a>
             </p>
@@ -312,6 +326,7 @@
 
     <!-- JAVASCRIPT -->
     <script src="js/script.js"></script>
+    <script src="js/navigation.js"></script>
 
 </body>
 </html>

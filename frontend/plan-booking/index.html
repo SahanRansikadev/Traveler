@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Choose your trip type and destination to start booking with Traveler.">
+    <title>Plan a booking | Traveler</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/plan-booking.css">
+</head>
+<body>
+    <header class="planner-header">
+        <nav class="planner-nav" aria-label="Main navigation">
+            <a href="../index.html" class="logo">Traveler</a>
+            <div class="planner-nav-links">
+                <a href="../hotel-booking/index.html">Hotels</a>
+                <a href="../transport-booking/index.html">Transport</a>
+                <a href="../travel-booking/index.html">Travel</a>
+            </div>
+            <div class="nav-auth" id="nav-auth">
+                <a href="../signin/index.html?redirect=../plan-booking/index.html" class="nav-signin">Sign in</a>
+                <a href="../signup/index.html?redirect=../plan-booking/index.html" class="nav-button">Sign up</a>
+            </div>
+            <div class="nav-account" id="nav-account" hidden>
+                <span class="nav-user-name" id="nav-user-name"></span>
+                <a href="../booking/index.html" class="nav-account-link">My bookings</a>
+                <button type="button" class="nav-signout" id="nav-signout">Sign out</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="planner-main">
+        <p class="planner-eyebrow">YOUR NEXT ADVENTURE</p>
+        <h1>Plan a booking</h1>
+        <p class="planner-intro">Choose what you want to book and where you want to go.</p>
+
+        <form id="planBookingForm" class="planner-form">
+            <label>
+                Planner type
+                <select id="plannerType" name="type" required>
+                    <option value="" selected disabled>Select a planner type</option>
+                    <option value="hotel">Hotel</option>
+                    <option value="transport">Transport</option>
+                    <option value="travel">Travel</option>
+                </select>
+            </label>
+
+            <label>
+                Destination country
+                <select id="destinationCountry" name="country" required>
+                    <option value="" selected disabled>Select a country</option>
+                    <option value="Sri Lanka">Sri Lanka</option>
+                    <option value="India">India</option>
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Australia">Australia</option>
+                </select>
+            </label>
+
+            <label>
+                Location
+                <select id="destinationLocation" name="location" required disabled>
+                    <option value="" selected disabled>Select a country first</option>
+                </select>
+            </label>
+
+            <label>
+                Guest count
+                <select id="guestCount" name="guests" required>
+                    <option value="1" selected>1 guest</option>
+                    <option value="2">2 guests</option>
+                    <option value="3">3 guests</option>
+                    <option value="4">4 guests</option>
+                    <option value="5">5 guests</option>
+                    <option value="6">6 guests</option>
+                    <option value="7">7 guests</option>
+                    <option value="8">8 guests</option>
+                    <option value="9">9 guests</option>
+                    <option value="10">10 guests</option>
+                </select>
+            </label>
+
+            <p id="plannerError" class="planner-error" role="alert" hidden></p>
+            <button type="submit" class="planner-continue">Continue</button>
+        </form>
+    </main>
+
+    <footer class="footer">
+        <p class="footer-brand">Traveler</p>
+        <p class="footer-tagline">Hotels, transport and trip planning for Sri Lanka.</p>
+        <p class="footer-copyright">© 2026 Traveler</p>
+    </footer>
+
+    <script src="../js/navigation.js"></script>
+    <script src="../js/plan-booking.js"></script>
+</body>
+</html>

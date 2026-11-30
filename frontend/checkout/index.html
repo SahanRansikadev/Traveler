@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking checkout | Traveler</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/catalog.css">
+</head>
+<body>
+    <main class="flow-main">
+        <a id="checkoutBack" class="flow-back" href="../index.html">← Back to booking details</a>
+        <h1>Booking checkout</h1>
+        <section id="checkoutLayout" class="flow-layout" hidden>
+            <form id="checkoutForm" class="flow-panel">
+                <h2>Guest details</h2>
+                <div class="flow-fields">
+                    <label>Full name
+                        <input required minlength="2" maxlength="80" name="name" autocomplete="name">
+                    </label>
+                    <label>Email
+                        <input required maxlength="120" name="email" type="email" autocomplete="email">
+                    </label>
+                    <label>Phone
+                        <input required minlength="7" maxlength="25" name="phone" type="tel" autocomplete="tel">
+                    </label>
+                    <label><span id="checkoutDateLabel">Travel date</span>
+                        <input required name="date" type="date">
+                    </label>
+                    <label><span id="checkoutQuantityLabel">Guests</span>
+                        <input required name="quantity" type="number" min="1" max="20" value="1">
+                    </label>
+                </div>
+                <label class="flow-notes">Notes <span class="flow-muted">(optional)</span>
+                    <textarea name="notes" maxlength="500" rows="4"></textarea>
+                </label>
+                <p id="checkoutError" class="flow-error" role="alert" hidden></p>
+                <button id="checkoutSubmit" class="flow-primary" type="submit">Continue to card payment</button>
+            </form>
+            <aside class="flow-summary">
+                <img id="checkoutItemImage" src="" alt="">
+                <h2 id="checkoutItemName"></h2>
+                <p id="checkoutItemLocation" class="catalog-location"></p>
+                <div class="flow-summary-row">
+                    <span>Starting price</span>
+                    <strong id="checkoutPrice"></strong>
+                </div>
+                <p class="flow-summary-note">Final availability and charges are confirmed by the provider.</p>
+            </aside>
+        </section>
+        <section id="checkoutNotFound" class="booking-not-found" hidden>
+            <h2>Booking not found</h2>
+            <a class="flow-back" href="../index.html">Return home</a>
+        </section>
+    </main>
+    <script src="../js/catalog-data.js"></script>
+    <script src="../js/checkout.js"></script>
+</body>
+</html>
