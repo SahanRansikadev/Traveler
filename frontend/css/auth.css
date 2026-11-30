@@ -8,7 +8,6 @@
     --color-fg: #f5f5f5;
     --color-muted: #a3a3a3;
     --color-sun: #f0a53a;
-    --color-lagoon: #1f8a8a;
 
     --font-display: "Fraunces", Georgia, serif;
     --font-sans: "Plus Jakarta Sans", sans-serif;
@@ -348,14 +347,14 @@ a {
 
 .auth-message.error {
     display: block;
-    background: rgba(255,70,70,0.12);
-    color: #ff7777;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
 }
 
 .auth-message.success {
     display: block;
-    background: rgba(31,138,138,0.15);
-    color: #55d5bd;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
 }
 
 @media (max-width: 480px) {

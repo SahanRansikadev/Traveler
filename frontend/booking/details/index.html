@@ -10,23 +10,35 @@
 <body>
     <main class="flow-main">
         <a class="flow-back" href="../../index.html">← Back to Traveler</a>
-        <section id="bookingDetails" class="flow-layout" hidden>
-            <div class="flow-panel">
-                <p class="bookings-eyebrow">YOUR NEXT ADVENTURE</p>
-                <h1 id="bookingName"></h1>
-                <p id="bookingLocation" class="catalog-location"></p>
-                <p id="bookingDescription" class="flow-description"></p>
-                <p id="bookingRating" class="catalog-rating booking-rating"></p>
-                <a id="checkoutLink" class="flow-primary" href="#">Continue to booking</a>
-            </div>
-            <aside class="flow-summary">
-                <img id="bookingImage" src="" alt="">
-                <div class="flow-summary-row">
-                    <span>Starting price</span>
-                    <strong id="bookingPrice"></strong>
+        <section id="bookingDetails" hidden>
+            <div class="flow-layout">
+                <div class="flow-panel">
+                    <p class="bookings-eyebrow">YOUR NEXT ADVENTURE</p>
+                    <h1 id="bookingName"></h1>
+                    <p id="bookingLocation" class="catalog-location"></p>
+                    <p id="bookingRating" class="catalog-rating booking-rating"></p>
+                    <p id="bookingDescription" class="flow-description"></p>
+                    <section class="booking-facilities" aria-labelledby="bookingFacilitiesHeading">
+                        <h2 id="bookingFacilitiesHeading">Facilities and highlights</h2>
+                        <ul id="bookingFacilities" class="booking-facilities-list"></ul>
+                    </section>
                 </div>
-                <p class="flow-summary-note">Final availability and charges are confirmed by the provider.</p>
-            </aside>
+                <aside class="flow-summary">
+                    <img id="bookingImage" class="booking-detail-image" src="" alt="">
+                    <div class="flow-summary-row">
+                        <span>Starting price</span>
+                        <strong id="bookingPrice"></strong>
+                    </div>
+                    <p class="flow-summary-note">Final availability and charges are confirmed by the provider.</p>
+                </aside>
+            </div>
+            <section class="booking-calendar flow-panel" aria-labelledby="bookingCalendarHeading">
+                <h2 id="bookingCalendarHeading">Choose your booking date</h2>
+                <p class="flow-muted">Select a date to continue with your booking.</p>
+                <label for="bookingDate">Date</label>
+                <input id="bookingDate" class="booking-date-input" type="date" required>
+                <a id="checkoutLink" class="flow-primary" href="#">Continue to booking</a>
+            </section>
         </section>
         <section id="bookingNotFound" class="booking-not-found" hidden>
             <h1>Booking not found</h1>

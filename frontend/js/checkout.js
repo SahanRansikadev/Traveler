@@ -22,7 +22,14 @@ if (checkoutBooking) {
     document.getElementById("checkoutQuantityLabel").textContent = quantityLabel;
 
     const backLink = document.getElementById("checkoutBack");
-    backLink.href = `../booking/details/index.html?category=${encodeURIComponent(checkoutCategory)}&id=${encodeURIComponent(checkoutId)}`;
+    const detailParams = new URLSearchParams({ category: checkoutCategory, id: checkoutId });
+    ["country", "location", "guests", "date"].forEach((key) => {
+        const value = checkoutParams.get(key);
+        if (value) {
+            detailParams.set(key, value);
+        }
+    });
+    backLink.href = `../booking/details/index.html?${detailParams.toString()}`;
     checkoutLayout.hidden = false;
     checkoutNotFound.hidden = true;
 
@@ -33,6 +40,10 @@ if (checkoutBooking) {
     }
     const today = new Date();
     dateInput.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const requestedDate = checkoutParams.get("date") || "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= dateInput.min) {
+        dateInput.value = requestedDate;
+    }
 
     checkoutForm.addEventListener("submit", async (event) => {
         event.preventDefault();
