@@ -5,7 +5,7 @@
     gap: 20px;
     padding: 18px max(20px, calc((100% - 1152px) / 2));
     border-bottom: 1px solid var(--color-line);
-    background: #000;
+    background: var(--color-control);
 }
 
 .admin-identity,
@@ -152,7 +152,7 @@
     height: 34px;
     border: 1px solid var(--color-line);
     border-radius: 50%;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     cursor: pointer;
 }
@@ -218,7 +218,7 @@
 }
 
 .admin-calendar-day[aria-pressed="true"].has-bookings::after {
-    background: #000;
+    background: var(--color-control);
 }
 
 .admin-day-panel h2 {
@@ -298,7 +298,7 @@
     padding: 10px 11px;
     border: 1px solid var(--color-line);
     border-radius: 9px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     font: inherit;
     font-size: 13px;
@@ -311,7 +311,7 @@
     padding: 9px 14px;
     border: 1px solid var(--color-line);
     border-radius: 999px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     cursor: pointer;
     font: inherit;
@@ -327,7 +327,7 @@
 }
 
 .admin-primary-button:hover {
-    background: #000;
+    background: var(--color-control);
     color: var(--color-sun);
 }
 

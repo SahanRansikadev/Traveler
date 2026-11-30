@@ -43,7 +43,7 @@
     padding: 10px 11px;
     border: 1px solid var(--color-line);
     border-radius: 9px;
-    background: #000;
+    background: var(--color-control);
     color: var(--color-fg);
     font: inherit;
     font-size: 13px;

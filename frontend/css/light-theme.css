@@ -1,0 +1,136 @@
+body.light-theme {
+    --color-base: #f5f7fa;
+    --color-surface: #ffffff;
+    --color-line: #d7dde6;
+    --color-fg: #202938;
+    --color-muted: #5e6878;
+    --color-sun: #a85f00;
+    --color-control: #ffffff;
+
+    background: var(--color-base);
+    color: var(--color-fg);
+}
+
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-fg);
+}
+
+body.light-theme input::placeholder,
+body.light-theme textarea::placeholder {
+    color: var(--color-muted);
+}
+
+body.light-theme .auth-background {
+    display: none;
+}
+
+body.light-theme .auth-page {
+    background: var(--color-base);
+}
+
+body.light-theme .auth-intro {
+    width: calc(100% - 470px);
+    max-width: 680px;
+    color: var(--color-fg);
+    text-shadow: none;
+}
+
+body.light-theme .auth-intro h1 {
+    height: auto;
+    min-height: 2.4em;
+    font-size: clamp(38px, 5vw, 64px);
+}
+
+body.light-theme .auth-intro p,
+body.light-theme .auth-description,
+body.light-theme .auth-switch {
+    color: var(--color-muted);
+}
+
+body.light-theme .auth-hero-secondary:hover {
+    background: var(--color-surface);
+}
+
+body.light-theme .auth-forgot:hover,
+body.light-theme .auth-switch a:hover {
+    color: var(--color-fg);
+}
+
+body.light-theme .auth-card {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    box-shadow: 0 20px 60px rgba(32, 41, 56, 0.12);
+}
+
+body.light-theme .auth-close,
+body.light-theme .auth-hero-secondary {
+    border-color: var(--color-line);
+    color: var(--color-fg);
+}
+
+body.light-theme .auth-input {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-fg);
+}
+
+body.light-theme .auth-input::placeholder {
+    color: var(--color-muted);
+}
+
+body.light-theme .auth-message.error {
+    background: #fef0f0;
+    color: #a12323;
+}
+
+body.light-theme .auth-message.success {
+    background: #edf8ef;
+    color: #216e36;
+}
+
+body.light-theme .booking-error,
+body.light-theme .planner-error,
+body.light-theme .flow-error {
+    color: #a12323;
+}
+
+body.light-theme .booking-action-cancel:hover:not(:disabled) {
+    background: var(--color-surface);
+    color: var(--color-fg);
+}
+
+body.light-theme .booking-action-cancel {
+    border-color: var(--color-line);
+}
+
+body.light-theme .planner-form select:focus {
+    outline-color: rgba(32, 41, 56, 0.25);
+}
+
+body.light-theme .admin-header {
+    background: var(--color-surface);
+}
+
+body.light-theme .admin-identity {
+    color: var(--color-fg);
+}
+
+body.light-theme .admin-calendar-nav button:hover {
+    background: var(--color-surface);
+}
+
+@media (max-width: 800px) {
+    body.light-theme .auth-intro {
+        width: 100%;
+    }
+
+    body.light-theme .auth-intro h1 {
+        height: 3.6em;
+        font-size: 48px;
+    }
+}
