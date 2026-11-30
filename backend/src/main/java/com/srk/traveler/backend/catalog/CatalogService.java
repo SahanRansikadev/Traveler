@@ -84,9 +84,28 @@ public class CatalogService {
 
     @Transactional
     public ServiceListing updateForAgency(String id, Long agencyId, ServiceListingRequest request) {
+        return updateForAgency(id, agencyId, request, null);
+    }
+
+    @Transactional
+    public ServiceListing updateForAgency(
+            String id,
+            Long agencyId,
+            ServiceListingRequest request,
+            List<String> allowedCategories
+    ) {
         ServiceListing existing = repository.findByIdAndAgencyId(id, agencyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found."));
+        if (allowedCategories != null && !allowedCategories.contains(existing.getCategory())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found.");
+        }
         ValidatedListing listing = validate(request);
+        if (allowedCategories != null && !allowedCategories.contains(listing.category())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Your account is not assigned to manage this service type."
+            );
+        }
         existing.update(
                 listing.category(),
                 listing.name(),
@@ -111,8 +130,16 @@ public class CatalogService {
 
     @Transactional
     public void deleteForAgency(String id, Long agencyId) {
+        deleteForAgency(id, agencyId, null);
+    }
+
+    @Transactional
+    public void deleteForAgency(String id, Long agencyId, List<String> allowedCategories) {
         ServiceListing listing = repository.findByIdAndAgencyId(id, agencyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found."));
+        if (allowedCategories != null && !allowedCategories.contains(listing.getCategory())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found.");
+        }
         repository.delete(listing);
     }
 

@@ -19,4 +19,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     Optional<Booking> findByReferenceAndUser_Id(String reference, Long userId);
 
     Optional<Booking> findByReferenceAndAgencyId(String reference, Long agencyId);
+
+    void deleteAllByUser_Id(Long userId);
 }

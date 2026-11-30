@@ -71,6 +71,8 @@ public class AdminAgencyController {
             String phone,
             String location,
             String description,
+            String registrationName,
+            List<String> serviceTypes,
             Long agentUserId,
             String agentName,
             String agentEmail
@@ -84,6 +86,8 @@ public class AdminAgencyController {
                     agency.getPhone(),
                     agency.getLocation(),
                     agency.getDescription(),
+                    agency.getRegistrationName(),
+                    agency.getServiceTypes(),
                     agent == null ? null : agent.getId(),
                     agent == null ? null : agent.getName(),
                     agent == null ? null : agent.getEmail()

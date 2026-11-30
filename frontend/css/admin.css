@@ -382,9 +382,13 @@
 
 .admin-user-card {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.3fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 0.3fr) minmax(150px, 0.4fr) auto auto;
     align-items: center;
     gap: 18px;
+}
+
+.admin-user-card select[multiple] {
+    min-height: 82px;
 }
 
 .admin-user-card h3 {

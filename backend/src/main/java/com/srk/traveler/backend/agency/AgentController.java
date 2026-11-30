@@ -42,14 +42,26 @@ public class AgentController {
     }
 
     @GetMapping
-    @Transactional(readOnly = true)
+    @Transactional
     public AgentDashboardResponse dashboard(HttpServletRequest request) {
         Agency agency = requireAgency(request);
         return new AgentDashboardResponse(
                 AgencyProfile.from(agency),
-                catalogService.listForAgency(agency.getId()),
-                bookingService.listForAgency(agency.getId())
+                catalogService.listForAgency(agency.getId()).stream()
+                        .filter(service -> agency.getServiceTypes().contains(service.getCategory()))
+                        .toList(),
+                bookingService.listForAgency(agency.getId(), agency.getServiceTypes())
         );
+    }
+
+    @PutMapping("/profile")
+    @Transactional
+    public AgencyProfile updateProfile(
+            @RequestBody(required = false) AgencyService.AgentProfileRequest profile,
+            HttpServletRequest request
+    ) {
+        User agent = sessionUserResolver.requireAgent(request);
+        return AgencyProfile.from(agencyService.updateAgentProfile(agent.getId(), profile));
     }
 
     @PostMapping("/services")
@@ -59,6 +71,7 @@ public class AgentController {
             HttpServletRequest request
     ) {
         Agency agency = requireAgency(request);
+        agencyService.requireAllowedServiceType(agency, listing == null ? null : listing.category());
         return catalogService.createForAgency(listing, agency.getId());
     }
 
@@ -69,14 +82,14 @@ public class AgentController {
             HttpServletRequest request
     ) {
         Agency agency = requireAgency(request);
-        return catalogService.updateForAgency(id, agency.getId(), listing);
+        return catalogService.updateForAgency(id, agency.getId(), listing, agency.getServiceTypes());
     }
 
     @DeleteMapping("/services/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteService(@PathVariable String id, HttpServletRequest request) {
         Agency agency = requireAgency(request);
-        catalogService.deleteForAgency(id, agency.getId());
+        catalogService.deleteForAgency(id, agency.getId(), agency.getServiceTypes());
     }
 
     @PatchMapping("/bookings/{reference}")
@@ -86,7 +99,7 @@ public class AgentController {
             HttpServletRequest request
     ) {
         Agency agency = requireAgency(request);
-        return bookingService.updateForAgency(agency.getId(), reference, booking);
+        return bookingService.updateForAgency(agency.getId(), reference, booking, agency.getServiceTypes());
     }
 
     private Agency requireAgency(HttpServletRequest request) {
@@ -100,7 +113,9 @@ public class AgentController {
             String email,
             String phone,
             String location,
-            String description
+            String registrationName,
+            String description,
+            List<String> serviceTypes
     ) {
         static AgencyProfile from(Agency agency) {
             return new AgencyProfile(
@@ -109,7 +124,9 @@ public class AgentController {
                     agency.getEmail(),
                     agency.getPhone(),
                     agency.getLocation(),
-                    agency.getDescription()
+                    agency.getRegistrationName(),
+                    agency.getDescription(),
+                    agency.getServiceTypes()
             );
         }
     }

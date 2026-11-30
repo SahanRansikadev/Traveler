@@ -30,6 +30,7 @@
             <button type="button" class="admin-tab" data-agent-view="overview" aria-selected="true">Overview</button>
             <button type="button" class="admin-tab" data-agent-view="bookings" aria-selected="false">Bookings</button>
             <button type="button" class="admin-tab" data-agent-view="services" aria-selected="false">Services</button>
+            <button type="button" class="admin-tab" data-agent-view="profile" aria-selected="false">Agent profile</button>
         </nav>
 
         <section id="agent-view-overview" class="admin-view agent-view">
@@ -43,8 +44,10 @@
                 <p id="agencyEmail"></p>
                 <p id="agencyPhone"></p>
                 <p id="agencyLocation"></p>
+                <p id="agencyRegistrationName"></p>
+                <p id="agencyServiceTypes"></p>
                 <p id="agencyDescription"></p>
-                <p class="admin-muted">Contact an administrator to update your agency profile or agent assignment.</p>
+                <p class="admin-muted">Update your company and contact details from Agent profile.</p>
             </section>
         </section>
 
@@ -63,7 +66,7 @@
             <div class="admin-section-heading">
                 <div>
                     <h2>Your listings</h2>
-                    <p>Add or update the hotel, transport, and travel services managed by your agency.</p>
+                    <p>Add or update listings only for the service types assigned to your account.</p>
                 </div>
             </div>
             <div class="admin-services-layout">
@@ -108,6 +111,37 @@
                 </form>
                 <div id="agentServices" class="admin-service-list"></div>
             </div>
+        </section>
+
+        <section id="agent-view-profile" class="admin-view agent-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Agent profile</h2>
+                    <p>Keep your registered business and contact details up to date.</p>
+                </div>
+            </div>
+            <form id="agentProfileForm" class="admin-panel agent-profile-form">
+                <label>Company name
+                    <input id="agentProfileCompany" required maxlength="120">
+                </label>
+                <label>Registered name
+                    <input id="agentProfileRegistrationName" required maxlength="120">
+                </label>
+                <label>Contact email
+                    <input id="agentProfileEmail" type="email" required maxlength="254">
+                </label>
+                <label>Contact phone
+                    <input id="agentProfilePhone" type="tel" required minlength="7" maxlength="25">
+                </label>
+                <label>Location
+                    <input id="agentProfileLocation" required maxlength="160">
+                </label>
+                <label>About the company
+                    <textarea id="agentProfileDescription" rows="4" maxlength="2000"></textarea>
+                </label>
+                <p id="agentProfileFormError" class="admin-error" role="alert" hidden></p>
+                <button id="agentProfileSave" class="admin-primary-button" type="submit">Save profile</button>
+            </form>
         </section>
     </main>
 
