@@ -4,7 +4,8 @@ body.light-theme {
     --color-line: #d7dde6;
     --color-fg: #202938;
     --color-muted: #5e6878;
-    --color-sun: #a85f00;
+    --color-sun: #8b6a00;
+    --color-sun-soft: #f6d365;
     --color-control: #ffffff;
 
     background: var(--color-base);
@@ -122,6 +123,28 @@ body.light-theme .admin-identity {
 
 body.light-theme .admin-calendar-nav button:hover {
     background: var(--color-surface);
+}
+
+body.light-theme :is(
+    .admin-primary-button,
+    .admin-calendar-day:hover,
+    .admin-calendar-day[aria-pressed="true"],
+    .auth-nav-button,
+    .auth-hero-primary,
+    .auth-button,
+    .booking-home-link,
+    .booking-status-confirmed,
+    .booking-save,
+    .browse-button,
+    .catalog-search button,
+    .flow-primary,
+    .planner-continue,
+    .calendar-nav:hover:not(:disabled),
+    .calendar-day[aria-pressed="true"]
+) {
+    border-color: var(--color-sun-soft);
+    background: var(--color-sun-soft);
+    color: #302400;
 }
 
 @media (max-width: 800px) {
