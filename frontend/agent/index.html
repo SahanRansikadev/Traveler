@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your agency listings and bookings on Traveler.">
+    <title>Agency dashboard | Traveler</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/agent.css">
+</head>
+<body>
+    <header class="admin-header">
+        <a href="../index.html" class="logo">Traveler</a>
+        <div class="admin-identity">
+            <span id="agentUserName"></span>
+            <button id="agentSignout" type="button" class="admin-secondary-button">Sign out</button>
+        </div>
+    </header>
+
+    <main id="agentDashboard" class="admin-main" hidden>
+        <div class="admin-heading">
+            <p class="admin-eyebrow">AGENCY PORTAL</p>
+            <h1 id="agencyName">Agency dashboard</h1>
+            <p id="agencyMeta"></p>
+        </div>
+        <p id="agentError" class="admin-error" role="alert" hidden></p>
+
+        <nav class="admin-tabs" aria-label="Agency dashboard sections">
+            <button type="button" class="admin-tab" data-agent-view="overview" aria-selected="true">Overview</button>
+            <button type="button" class="admin-tab" data-agent-view="bookings" aria-selected="false">Bookings</button>
+            <button type="button" class="admin-tab" data-agent-view="services" aria-selected="false">Services</button>
+        </nav>
+
+        <section id="agent-view-overview" class="admin-view agent-view">
+            <div class="admin-stats agent-stats">
+                <article class="admin-stat"><span>Total bookings</span><strong id="agentBookingCount">0</strong></article>
+                <article class="admin-stat"><span>Pending bookings</span><strong id="agentPendingCount">0</strong></article>
+                <article class="admin-stat"><span>Your listings</span><strong id="agentServiceCount">0</strong></article>
+            </div>
+            <section class="admin-panel agent-profile" aria-labelledby="agencyProfileTitle">
+                <h2 id="agencyProfileTitle">Agency profile</h2>
+                <p id="agencyEmail"></p>
+                <p id="agencyPhone"></p>
+                <p id="agencyLocation"></p>
+                <p id="agencyDescription"></p>
+                <p class="admin-muted">Contact an administrator to update your agency profile or agent assignment.</p>
+            </section>
+        </section>
+
+        <section id="agent-view-bookings" class="admin-view agent-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Agency bookings</h2>
+                    <p>Review and update bookings made for your agency's listings.</p>
+                </div>
+            </div>
+            <div id="agentBookings" class="admin-booking-list"></div>
+            <p id="agentBookingsEmpty" class="admin-muted" hidden>No bookings have been made for your agency yet.</p>
+        </section>
+
+        <section id="agent-view-services" class="admin-view agent-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Your listings</h2>
+                    <p>Add or update the hotel, transport, and travel services managed by your agency.</p>
+                </div>
+            </div>
+            <div class="admin-services-layout">
+                <form id="agentServiceForm" class="admin-panel admin-service-form">
+                    <h3 id="agentServiceFormTitle">Add a listing</h3>
+                    <label>Service type
+                        <select id="agentServiceCategory" required>
+                            <option value="hotel">Hotel</option>
+                            <option value="transport">Transport</option>
+                            <option value="travel">Travel</option>
+                        </select>
+                    </label>
+                    <label>Name
+                        <input id="agentServiceName" required maxlength="120">
+                    </label>
+                    <label>Country
+                        <input id="agentServiceCountry" required maxlength="100" value="Sri Lanka">
+                    </label>
+                    <label>Location
+                        <input id="agentServiceLocation" required maxlength="160">
+                    </label>
+                    <label>Rating
+                        <input id="agentServiceRating" type="number" min="0" max="5" step="0.1" required value="5">
+                    </label>
+                    <label>Price (LKR)
+                        <input id="agentServicePrice" required maxlength="60" placeholder="LKR 18,500">
+                    </label>
+                    <label>Image URL
+                        <input id="agentServiceImage" type="url" required maxlength="1000" placeholder="https://...">
+                    </label>
+                    <label>Description
+                        <textarea id="agentServiceDescription" rows="4" required maxlength="4000"></textarea>
+                    </label>
+                    <label>Facilities / highlights (one per line)
+                        <textarea id="agentServiceFacilities" rows="4"></textarea>
+                    </label>
+                    <p id="agentServiceFormError" class="admin-error" role="alert" hidden></p>
+                    <div class="admin-form-actions">
+                        <button id="agentServiceSave" class="admin-primary-button" type="submit">Add listing</button>
+                        <button id="agentServiceCancel" class="admin-secondary-button" type="button" hidden>Cancel edit</button>
+                    </div>
+                </form>
+                <div id="agentServices" class="admin-service-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <p id="agentAccessMessage" class="admin-access-message" role="status">Checking agency access...</p>
+
+    <script src="../js/catalog-data.js"></script>
+    <script src="../js/agent.js"></script>
+</body>
+</html>

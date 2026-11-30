@@ -75,6 +75,7 @@ public class BookingService {
                 request.date(),
                 request.quantity(),
                 listing.getPrice(),
+                listing.getAgencyId(),
                 notes
         ));
         return reference;
@@ -111,9 +112,25 @@ public class BookingService {
         return bookings.stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<BookingResponse> listForAgency(Long agencyId) {
+        return bookingRepository.findAllByAgencyIdOrderByBookedAtDesc(agencyId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public BookingResponse updateForAdmin(String reference, UpdateBookingRequest request) {
         Booking booking = findByReference(reference);
+        applyUpdate(booking, request, true);
+        return toResponse(bookingRepository.save(booking));
+    }
+
+    @Transactional
+    public BookingResponse updateForAgency(Long agencyId, String reference, UpdateBookingRequest request) {
+        Booking booking = bookingRepository.findByReferenceAndAgencyId(reference, agencyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
         applyUpdate(booking, request, true);
         return toResponse(bookingRepository.save(booking));
     }
@@ -162,6 +179,7 @@ public class BookingService {
                 booking.getPrice(),
                 booking.getStatus(),
                 booking.getBookedAt(),
+                booking.getAgencyId(),
                 user.getId(),
                 user.getName(),
                 user.getEmail()
@@ -207,6 +225,7 @@ public class BookingService {
             String price,
             String status,
             java.time.Instant bookedAt,
+            Long agencyId,
             Long userId,
             String userName,
             String userEmail

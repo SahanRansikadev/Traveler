@@ -32,14 +32,14 @@ public class BookingController {
             @RequestBody(required = false) BookingService.CreateBookingRequest request,
             HttpServletRequest servletRequest
     ) {
-        User user = sessionUserResolver.requireUser(servletRequest);
+        User user = sessionUserResolver.requireCustomer(servletRequest);
         String reference = bookingService.create(user, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("reference", reference));
     }
 
     @GetMapping
     public BookingsResponse list(HttpServletRequest request) {
-        User user = sessionUserResolver.requireUser(request);
+        User user = sessionUserResolver.requireCustomer(request);
         return new BookingsResponse(bookingService.listForUser(user));
     }
 
@@ -48,7 +48,7 @@ public class BookingController {
             @PathVariable String reference,
             HttpServletRequest request
     ) {
-        User user = sessionUserResolver.requireUser(request);
+        User user = sessionUserResolver.requireCustomer(request);
         return bookingService.findForUser(user, reference);
     }
 
@@ -58,7 +58,7 @@ public class BookingController {
             @RequestBody(required = false) BookingService.UpdateBookingRequest request,
             HttpServletRequest servletRequest
     ) {
-        User user = sessionUserResolver.requireUser(servletRequest);
+        User user = sessionUserResolver.requireCustomer(servletRequest);
         return bookingService.updateForUser(user, reference, request);
     }
 

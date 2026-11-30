@@ -1,0 +1,29 @@
+.agent-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.agent-profile {
+    max-width: 760px;
+}
+
+.agent-profile h2 {
+    margin-bottom: 14px;
+    font-size: 22px;
+}
+
+.agent-profile p {
+    margin-top: 9px;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.agent-profile .admin-muted {
+    margin-top: 20px;
+}
+
+@media (max-width: 580px) {
+    .agent-stats {
+        grid-template-columns: 1fr;
+    }
+}

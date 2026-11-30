@@ -44,6 +44,9 @@ public class ServiceListing {
     @Column(nullable = false, columnDefinition = "text")
     private String description;
 
+    @Column(name = "agency_id")
+    private Long agencyId;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "service_listing_facilities", joinColumns = @JoinColumn(name = "service_id"))
     @OrderColumn(name = "facility_order")
@@ -65,6 +68,22 @@ public class ServiceListing {
             String description,
             List<String> facilities
     ) {
+        this(id, category, name, country, location, rating, price, image, description, facilities, null);
+    }
+
+    public ServiceListing(
+            String id,
+            String category,
+            String name,
+            String country,
+            String location,
+            String rating,
+            String price,
+            String image,
+            String description,
+            List<String> facilities,
+            Long agencyId
+    ) {
         this.id = id;
         this.category = category;
         this.name = name;
@@ -75,6 +94,7 @@ public class ServiceListing {
         this.image = image;
         this.description = description;
         this.facilities = new ArrayList<>(facilities);
+        this.agencyId = agencyId;
     }
 
     public String getId() {
@@ -111,6 +131,10 @@ public class ServiceListing {
 
     public String getDescription() {
         return description;
+    }
+
+    public Long getAgencyId() {
+        return agencyId;
     }
 
     public List<String> getFacilities() {

@@ -8,11 +8,16 @@ const adminServicesList = document.getElementById("adminServices");
 const adminUsersList = document.getElementById("adminUsers");
 const serviceForm = document.getElementById("serviceForm");
 const serviceFormError = document.getElementById("serviceFormError");
+const agencyForm = document.getElementById("agencyForm");
+const agencyFormError = document.getElementById("agencyFormError");
+const adminAgenciesList = document.getElementById("adminAgencies");
 
 let bookings = [];
 let services = [];
+let agencies = [];
 let users = [];
 let editingServiceId = "";
+let editingAgencyId = "";
 let selectedCalendarDate = getLocalDateString(new Date());
 let visibleCalendarMonth = new Date();
 visibleCalendarMonth.setDate(1);
@@ -378,7 +383,7 @@ function renderUsers() {
         );
         const roleSelect = document.createElement("select");
         roleSelect.setAttribute("aria-label", `Role for ${user.name}`);
-        ["USER", "ADMIN"].forEach((role) => {
+        ["USER", "AGENT", "ADMIN"].forEach((role) => {
             const option = document.createElement("option");
             option.value = role;
             option.textContent = role;
@@ -402,6 +407,7 @@ function renderUsers() {
                     body: JSON.stringify({ role: roleSelect.value })
                 });
                 await loadUsers();
+                await loadAgencies();
             } catch (error) {
                 showError(error instanceof Error ? error.message : "Could not update the user role.");
                 saveButton.disabled = false;
@@ -419,6 +425,128 @@ async function loadUsers() {
     }
     users = result.users;
     renderUsers();
+    renderAgencyAgentOptions();
+}
+
+function renderAgencyAgentOptions(selectedAgentId) {
+    const agentSelect = document.getElementById("agencyAgent");
+    agentSelect.required = !editingAgencyId;
+    const currentAgentId = selectedAgentId === undefined ? agentSelect.value : selectedAgentId;
+    const assignedToOtherAgency = new Set(agencies
+        .filter((agency) => String(agency.id) !== String(editingAgencyId))
+        .map((agency) => agency.agentUserId)
+        .filter((id) => id !== null)
+        .map(String));
+    const availableAgents = users.filter((user) =>
+        user.role === "AGENT" && !assignedToOtherAgency.has(String(user.id))
+    );
+
+    agentSelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = availableAgents.length ? "Select an agent account" : "No unassigned agents";
+    agentSelect.append(placeholder);
+
+    availableAgents.forEach((user) => {
+        const option = document.createElement("option");
+        option.value = String(user.id);
+        option.textContent = `${user.name} (${user.email})`;
+        agentSelect.append(option);
+    });
+    agentSelect.value = currentAgentId ? String(currentAgentId) : "";
+}
+
+function resetAgencyForm() {
+    editingAgencyId = "";
+    agencyForm.reset();
+    document.getElementById("agencyFormTitle").textContent = "Add an agency";
+    document.getElementById("agencySaveButton").textContent = "Add agency";
+    document.getElementById("agencyCancelEdit").hidden = true;
+    agencyFormError.hidden = true;
+    renderAgencyAgentOptions("");
+}
+
+function editAgency(agency) {
+    editingAgencyId = String(agency.id);
+    document.getElementById("agencyName").value = agency.name;
+    document.getElementById("agencyEmail").value = agency.email;
+    document.getElementById("agencyPhone").value = agency.phone;
+    document.getElementById("agencyLocation").value = agency.location;
+    document.getElementById("agencyDescription").value = agency.description;
+    renderAgencyAgentOptions(agency.agentUserId);
+    document.getElementById("agencyFormTitle").textContent = "Update agency";
+    document.getElementById("agencySaveButton").textContent = "Save agency";
+    document.getElementById("agencyCancelEdit").hidden = false;
+    agencyForm.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderAgencies() {
+    adminAgenciesList.replaceChildren();
+    if (agencies.length === 0) {
+        adminAgenciesList.append(createTextElement("p", "admin-muted", "No agencies have been added."));
+        return;
+    }
+
+    agencies.forEach((agency) => {
+        const card = document.createElement("article");
+        card.className = "admin-service-card";
+        const heading = document.createElement("div");
+        heading.className = "admin-card-heading";
+        heading.append(
+            createTextElement("h3", "", agency.name),
+            createTextElement("span", "admin-booking-type", "agency")
+        );
+        card.append(
+            heading,
+            createTextElement("p", "", agency.location),
+            createTextElement("p", "", agency.email),
+            createTextElement("p", "", agency.phone),
+            createTextElement("p", "", agency.agentName
+                ? `Agent: ${agency.agentName} (${agency.agentEmail})`
+                : "Agent: not assigned"),
+            createTextElement("p", "", agency.description)
+        );
+
+        const actions = document.createElement("div");
+        actions.className = "admin-form-actions";
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "admin-secondary-button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => editAgency(agency));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "admin-danger-button";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", async () => {
+            if (!window.confirm(`Delete ${agency.name}? Its listings will be removed and its agent will become a USER.`)) {
+                return;
+            }
+            deleteButton.disabled = true;
+            try {
+                await request(`/admin/agencies/${agency.id}`, { method: "DELETE" });
+                await loadAgencies();
+                await loadUsers();
+            } catch (error) {
+                showError(error instanceof Error ? error.message : "Could not delete the agency.");
+                deleteButton.disabled = false;
+            }
+        });
+        actions.append(editButton, deleteButton);
+        card.append(actions);
+        adminAgenciesList.append(card);
+    });
+}
+
+async function loadAgencies() {
+    const result = await request("/admin/agencies", { cache: "no-store" });
+    if (!result || !Array.isArray(result.agencies)) {
+        throw new Error("The agencies response is invalid.");
+    }
+    agencies = result.agencies;
+    renderAgencies();
+    renderAgencyAgentOptions();
 }
 
 serviceForm.addEventListener("submit", async (event) => {
@@ -459,7 +587,43 @@ serviceForm.addEventListener("submit", async (event) => {
     }
 });
 
+agencyForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    agencyFormError.hidden = true;
+    const requestBody = {
+        name: document.getElementById("agencyName").value.trim(),
+        email: document.getElementById("agencyEmail").value.trim(),
+        phone: document.getElementById("agencyPhone").value.trim(),
+        location: document.getElementById("agencyLocation").value.trim(),
+        description: document.getElementById("agencyDescription").value.trim(),
+        agentUserId: document.getElementById("agencyAgent").value
+            ? Number(document.getElementById("agencyAgent").value)
+            : null
+    };
+    const saveButton = document.getElementById("agencySaveButton");
+    saveButton.disabled = true;
+    try {
+        await request(editingAgencyId
+            ? `/admin/agencies/${encodeURIComponent(editingAgencyId)}`
+            : "/admin/agencies", {
+            method: editingAgencyId ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody)
+        });
+        resetAgencyForm();
+        await loadAgencies();
+        await loadUsers();
+        clearError();
+    } catch (error) {
+        agencyFormError.textContent = error instanceof Error ? error.message : "Could not save the agency.";
+        agencyFormError.hidden = false;
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
 document.getElementById("serviceCancelEdit").addEventListener("click", resetServiceForm);
+document.getElementById("agencyCancelEdit").addEventListener("click", resetAgencyForm);
 document.querySelectorAll(".admin-tab").forEach((tab) => {
     tab.addEventListener("click", () => setActiveView(tab.dataset.view));
 });
@@ -505,14 +669,16 @@ async function initializeAdminDashboard() {
             return;
         }
         if (session.role !== "ADMIN") {
-            window.location.replace("../index.html");
+            window.location.replace(session.role === "AGENT"
+                ? "../agent/index.html"
+                : "../booking/index.html");
             return;
         }
 
         adminUserName.textContent = `${session.name} · ADMIN`;
         adminAccessMessage.hidden = true;
         adminDashboard.hidden = false;
-        await Promise.all([loadBookings(), loadServices(), loadUsers()]);
+        await Promise.all([loadBookings(), loadServices(), loadAgencies(), loadUsers()]);
     } catch (error) {
         const message = error instanceof Error
             ? error.message
