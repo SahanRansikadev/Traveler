@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="home-page">
 
     <!-- NAVBAR -->
     <header class="navbar">
@@ -57,7 +57,7 @@
 
 
     <!-- HERO SECTION -->
-    <section class="hero">
+    <section id="top" class="hero">
 
         <div class="hero-background">
 
@@ -109,7 +109,7 @@
 
 
     <!-- ABOUT SECTION -->
-    <section id="about" class="about section-container">
+    <section id="about" class="about section-container home-light-section">
 
         <div class="about-image">
 
@@ -143,49 +143,73 @@
 
 
     <!-- SERVICES SECTION -->
-    <section id="services" class="services">
+    <section id="services" class="services home-light-section">
 
         <div class="section-container">
 
-            <h2>What you can do</h2>
+            <div class="services-heading">
+                <p class="section-eyebrow">TRAVEL MADE SIMPLE</p>
+                <h2>Everything you need for your Sri Lanka trip</h2>
+                <p class="section-intro">
+                    Bring your stays, transport and itinerary together in one easy place.
+                </p>
+            </div>
 
             <div class="services-grid">
 
-                <div class="service-card">
-
-                    <h3><a href="hotel-booking/index.html">Hotel booking</a></h3>
-
-                    <p>
-                        Compare stays across Sri Lanka, from guesthouses
-                        to beach resorts, and reserve a room for your dates.
-                    </p>
-                    <a class="service-link" href="hotel-booking/index.html">Browse hotels</a>
-
-                </div>
-
-                <div class="service-card">
-
-                    <h3><a href="transport-booking/index.html">Transport booking</a></h3>
+                <article class="service-card">
+                    <div class="service-card-top">
+                        <span class="service-icon" aria-hidden="true">STAY</span>
+                        <span class="service-card-label">ACCOMMODATION</span>
+                    </div>
+                    <h3><a href="hotel-booking/index.html">Find your stay</a></h3>
 
                     <p>
-                        Book trains, buses, cars with a driver or airport
-                        transfers so every leg of the trip is covered.
+                        Explore places to stay across Sri Lanka and choose the right base for your trip.
                     </p>
-                    <a class="service-link" href="transport-booking/index.html">Browse transport</a>
+                    <ul class="service-features">
+                        <li>Browse hotels and guesthouses</li>
+                        <li>Compare locations and prices</li>
+                        <li>Book around your travel dates</li>
+                    </ul>
+                    <a class="service-link" href="hotel-booking/index.html">Explore stays <span aria-hidden="true">→</span></a>
+                </article>
 
-                </div>
-
-                <div class="service-card">
-
-                    <h3><a href="travel-booking/index.html">Trip planning</a></h3>
+                <article class="service-card">
+                    <div class="service-card-top">
+                        <span class="service-icon" aria-hidden="true">RIDE</span>
+                        <span class="service-card-label">GETTING AROUND</span>
+                    </div>
+                    <h3><a href="transport-booking/index.html">Plan your transport</a></h3>
 
                     <p>
-                        Choose destinations, dates, stay and transport
-                        in one planner and see your full itinerary before you pay.
+                        Make every leg of the journey easier, from scenic train rides to airport transfers.
                     </p>
-                    <a class="service-link" href="travel-booking/index.html">Browse travel packages</a>
+                    <ul class="service-features">
+                        <li>Choose trains, buses or private rides</li>
+                        <li>Plan routes between destinations</li>
+                        <li>Keep your trip moving smoothly</li>
+                    </ul>
+                    <a class="service-link" href="transport-booking/index.html">Explore transport <span aria-hidden="true">→</span></a>
+                </article>
 
-                </div>
+                <article class="service-card">
+                    <div class="service-card-top">
+                        <span class="service-icon" aria-hidden="true">TRIP</span>
+                        <span class="service-card-label">ITINERARY PLANNING</span>
+                    </div>
+                    <h3><a href="travel-booking/index.html">Build your itinerary</a></h3>
+
+                    <p>
+                        Shape a complete Sri Lanka journey with your destinations, dates, stays and transport.
+                    </p>
+                    <ul class="service-features">
+                        <li>Pick places and travel dates</li>
+                        <li>Bring stays and transport together</li>
+                        <li>Review your plan before checkout</li>
+                    </ul>
+                    <a class="service-link" href="plan-booking/index.html">Start a trip plan <span aria-hidden="true">→</span></a>
+                </article>
 
             </div>
 
@@ -218,9 +242,13 @@
 
 
     <!-- DESTINATIONS SECTION -->
-    <section id="destinations" class="destinations section-container">
+    <section id="destinations" class="destinations section-container home-light-section">
 
-        <h2>Where to first</h2>
+        <div class="section-heading">
+            <p class="section-eyebrow">A LITTLE INSPIRATION</p>
+            <h2>Where to first?</h2>
+            <p class="section-intro">Start with a favourite, then make the journey your own.</p>
+        </div>
 
         <div class="destination-grid">
 
@@ -282,42 +310,65 @@
     </section>
 
 
-    <!-- CALL TO ACTION -->
-    <section id="planner" class="planner">
-
-        <div class="planner-content">
-
-            <h2>Start planning your trip</h2>
-
-            <p>
-                Sign up to pick destinations, dates, hotels and transport
-                in one planner.
-            </p>
-
-            <a href="signup/index.html?redirect=../plan-booking/index.html" class="primary-button">
-                Create an account
-            </a>
-
-            <p class="login-prompt">
-                Already have an account?
-
-                <a href="signin/index.html?redirect=../plan-booking/index.html">
-                    Sign in
-                </a>
-            </p>
-
+    <!-- SUPPORT AND CONTACT -->
+    <section id="support" class="support-section home-light-section">
+        <div class="section-container">
+            <div class="section-heading">
+                <p class="section-eyebrow">HERE TO HELP</p>
+                <h2>Support for your journey</h2>
+                <p class="section-intro">
+                    Need a hand with a booking or planning your next stop? Find the right place to start.
+                </p>
+            </div>
+            <div class="support-grid">
+                <article class="support-card">
+                    <span class="support-card-number">01</span>
+                    <h3>Booking help</h3>
+                    <p>Review your reservations and keep your travel plans in one place.</p>
+                    <a href="booking/index.html">Go to my bookings <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="support-card">
+                    <span class="support-card-number">02</span>
+                    <h3>Plan a trip</h3>
+                    <p>Choose destinations, dates, accommodation and transport for your journey.</p>
+                    <a href="plan-booking/index.html">Open trip planner <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="support-card support-contact-card">
+                    <span class="support-card-number">03</span>
+                    <h3>Contact details</h3>
+                    <p>Official support email and phone details will be added when confirmed.</p>
+                    <span class="support-contact-note">Contact information coming soon</span>
+                </article>
+            </div>
         </div>
-
     </section>
 
 
     <!-- FOOTER -->
     <footer class="footer">
-
-        <p class="footer-brand">Traveler</p>
-        <p class="footer-tagline">Hotels, transport and trip planning for Sri Lanka.</p>
-        <p class="footer-copyright">© 2026 Traveler</p>
-
+        <div class="footer-container">
+            <div class="footer-main">
+                <div class="footer-brand-block">
+                    <a class="footer-brand" href="#top">Traveler</a>
+                    <p class="footer-tagline">Thoughtful travel planning for every Sri Lankan journey.</p>
+                </div>
+                <nav class="footer-nav" aria-label="Explore Traveler">
+                    <h2>Explore</h2>
+                    <a href="#services">Services</a>
+                    <a href="#destinations">Destinations</a>
+                    <a href="hotel-booking/index.html">Find a stay</a>
+                </nav>
+                <div class="footer-support">
+                    <h2>Need support?</h2>
+                    <p>Booking and planning help is just a click away.</p>
+                    <a href="#support">Visit support <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 Traveler</p>
+                <a href="#top">Back to top ↑</a>
+            </div>
+        </div>
     </footer>
 
 
