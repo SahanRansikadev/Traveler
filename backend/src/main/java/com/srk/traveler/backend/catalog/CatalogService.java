@@ -38,6 +38,15 @@ public class CatalogService {
 
     @Transactional
     public ServiceListing create(ServiceListingRequest request) {
+        return create(request, null);
+    }
+
+    @Transactional
+    public ServiceListing createForAgency(ServiceListingRequest request, Long agencyId) {
+        return create(request, agencyId);
+    }
+
+    private ServiceListing create(ServiceListingRequest request, Long agencyId) {
         ValidatedListing listing = validate(request);
         return repository.save(new ServiceListing(
                 UUID.randomUUID().toString(),
@@ -49,7 +58,8 @@ public class CatalogService {
                 listing.price(),
                 listing.image(),
                 listing.description(),
-                listing.facilities()
+                listing.facilities(),
+                agencyId
         ));
     }
 
@@ -73,11 +83,42 @@ public class CatalogService {
     }
 
     @Transactional
+    public ServiceListing updateForAgency(String id, Long agencyId, ServiceListingRequest request) {
+        ServiceListing existing = repository.findByIdAndAgencyId(id, agencyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found."));
+        ValidatedListing listing = validate(request);
+        existing.update(
+                listing.category(),
+                listing.name(),
+                listing.country(),
+                listing.location(),
+                listing.rating(),
+                listing.price(),
+                listing.image(),
+                listing.description(),
+                listing.facilities()
+        );
+        return repository.save(existing);
+    }
+
+    @Transactional
     public void delete(String id) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found.");
         }
         repository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteForAgency(String id, Long agencyId) {
+        ServiceListing listing = repository.findByIdAndAgencyId(id, agencyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Service not found."));
+        repository.delete(listing);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ServiceListing> listForAgency(Long agencyId) {
+        return repository.findAllByAgencyIdOrderByNameAsc(agencyId);
     }
 
     private ValidatedListing validate(ServiceListingRequest request) {

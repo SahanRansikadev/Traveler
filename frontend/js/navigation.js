@@ -68,7 +68,9 @@ bookingLinks.forEach((link) => {
             if (session.authenticated) {
                 const destination = session.role === "ADMIN"
                     ? "../admin/index.html"
-                    : session.role === "USER" ? "../booking/index.html" : null;
+                    : session.role === "AGENT"
+                        ? "../agent/index.html"
+                        : session.role === "USER" ? "../booking/index.html" : null;
                 if (!destination) {
                     throw new Error("The server returned an invalid account role.");
                 }

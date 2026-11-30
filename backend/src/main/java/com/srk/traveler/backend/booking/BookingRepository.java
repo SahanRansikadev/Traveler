@@ -12,7 +12,11 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findAllByUser_IdOrderByBookedAtDesc(Long userId);
 
+    List<Booking> findAllByAgencyIdOrderByBookedAtDesc(Long agencyId);
+
     Optional<Booking> findByReference(String reference);
 
     Optional<Booking> findByReferenceAndUser_Id(String reference, Long userId);
+
+    Optional<Booking> findByReferenceAndAgencyId(String reference, Long agencyId);
 }

@@ -29,6 +29,7 @@
             <button type="button" class="admin-tab" data-view="overview" aria-selected="true">Overview</button>
             <button type="button" class="admin-tab" data-view="bookings" aria-selected="false">Bookings</button>
             <button type="button" class="admin-tab" data-view="services" aria-selected="false">Services</button>
+            <button type="button" class="admin-tab" data-view="agencies" aria-selected="false">Agencies</button>
             <button type="button" class="admin-tab" data-view="users" aria-selected="false">Users</button>
         </nav>
 
@@ -129,11 +130,49 @@
             </div>
         </section>
 
+        <section id="view-agencies" class="admin-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Manage agencies</h2>
+                    <p>Create agency profiles and assign one AGENT account to each agency.</p>
+                </div>
+            </div>
+            <div class="admin-services-layout">
+                <form id="agencyForm" class="admin-panel admin-service-form">
+                    <h3 id="agencyFormTitle">Add an agency</h3>
+                    <label>Agency name
+                        <input id="agencyName" required maxlength="120">
+                    </label>
+                    <label>Contact email
+                        <input id="agencyEmail" type="email" required maxlength="254">
+                    </label>
+                    <label>Phone
+                        <input id="agencyPhone" type="tel" required maxlength="25">
+                    </label>
+                    <label>Location
+                        <input id="agencyLocation" required maxlength="160">
+                    </label>
+                    <label>About this agency
+                        <textarea id="agencyDescription" rows="4" maxlength="2000"></textarea>
+                    </label>
+                    <label>Assigned agent
+                        <select id="agencyAgent" required></select>
+                    </label>
+                    <p id="agencyFormError" class="admin-error" role="alert" hidden></p>
+                    <div class="admin-form-actions">
+                        <button id="agencySaveButton" class="admin-primary-button" type="submit">Add agency</button>
+                        <button id="agencyCancelEdit" class="admin-secondary-button" type="button" hidden>Cancel edit</button>
+                    </div>
+                </form>
+                <div id="adminAgencies" class="admin-service-list"></div>
+            </div>
+        </section>
+
         <section id="view-users" class="admin-view" hidden>
             <div class="admin-section-heading">
                 <div>
                     <h2>User management</h2>
-                    <p>Review accounts and assign USER or ADMIN access.</p>
+                    <p>Review accounts and assign USER, AGENT, or ADMIN access.</p>
                 </div>
             </div>
             <div id="adminUsers" class="admin-user-list"></div>

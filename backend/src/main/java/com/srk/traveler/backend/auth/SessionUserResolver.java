@@ -34,10 +34,26 @@ public class SessionUserResolver {
                 ));
     }
 
+    public User requireCustomer(HttpServletRequest request) {
+        User user = requireUser(request);
+        if (user.getRole() != UserRole.USER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Customer access is required.");
+        }
+        return user;
+    }
+
     public User requireAdmin(HttpServletRequest request) {
         User user = requireUser(request);
         if (user.getRole() != UserRole.ADMIN) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Administrator access is required.");
+        }
+        return user;
+    }
+
+    public User requireAgent(HttpServletRequest request) {
+        User user = requireUser(request);
+        if (user.getRole() != UserRole.AGENT) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Agency agent access is required.");
         }
         return user;
     }

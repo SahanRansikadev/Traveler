@@ -1,5 +1,6 @@
 package com.srk.traveler.backend.admin;
 
+import com.srk.traveler.backend.agency.AgencyRepository;
 import com.srk.traveler.backend.auth.SessionUserResolver;
 import com.srk.traveler.backend.user.User;
 import com.srk.traveler.backend.user.UserRepository;
@@ -22,10 +23,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdminUserController {
 
     private final UserRepository userRepository;
+    private final AgencyRepository agencyRepository;
     private final SessionUserResolver sessionUserResolver;
 
-    public AdminUserController(UserRepository userRepository, SessionUserResolver sessionUserResolver) {
+    public AdminUserController(
+            UserRepository userRepository,
+            AgencyRepository agencyRepository,
+            SessionUserResolver sessionUserResolver
+    ) {
         this.userRepository = userRepository;
+        this.agencyRepository = agencyRepository;
         this.sessionUserResolver = sessionUserResolver;
     }
 
@@ -54,13 +61,16 @@ public class AdminUserController {
         try {
             requestedRole = UserRole.valueOf(request.role().trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose USER or ADMIN.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose USER, AGENT, or ADMIN.");
         }
 
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+        if (user.getRole() == UserRole.AGENT && requestedRole != UserRole.AGENT) {
+            agencyRepository.findByAgent_Id(user.getId()).ifPresent(agency -> agency.unassignAgent());
+        }
         if (user.getRole() == UserRole.ADMIN
-                && requestedRole == UserRole.USER
+                && requestedRole != UserRole.ADMIN
                 && userRepository.countByRole(UserRole.ADMIN) <= 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The last administrator cannot be demoted.");
         }

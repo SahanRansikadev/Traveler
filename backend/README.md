@@ -29,3 +29,12 @@ last administrator.
 
 The backend seeds the initial Sri Lankan hotel, transport, and travel catalog
 once. Subsequent catalog changes are stored in the database.
+
+## Agency agents
+
+Public sign-up always creates a `USER`. In the admin dashboard, change an
+existing account's role to `AGENT`, then use the Agencies section to create an
+agency and assign that account to it. An agent can sign in to
+`frontend/agent/index.html` to manage only that agency's listings and bookings.
+Each agency can have one assigned agent account; deleting an agency also removes
+its listings and returns its assigned account to the `USER` role.

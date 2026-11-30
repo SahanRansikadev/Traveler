@@ -13,6 +13,9 @@ function getRoleDashboardUrl(role) {
     if (role === "ADMIN") {
         return new URL("../admin/index.html", window.location.href).href;
     }
+    if (role === "AGENT") {
+        return new URL("../agent/index.html", window.location.href).href;
+    }
     if (role === "USER") {
         return new URL("../booking/index.html", window.location.href).href;
     }

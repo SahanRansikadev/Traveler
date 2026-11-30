@@ -141,6 +141,25 @@ async function loadBookings() {
     updatePageState();
 
     try {
+        const sessionResponse = await fetch(window.travelerApiUrl("/auth/session"), {
+            credentials: "include",
+            cache: "no-store"
+        });
+        if (!sessionResponse.ok) {
+            throw new Error("Could not verify your account.");
+        }
+        const session = await sessionResponse.json();
+        if (!session.authenticated) {
+            window.location.replace("../signin/index.html");
+            return;
+        }
+        if (session.role !== "USER") {
+            window.location.replace(session.role === "AGENT"
+                ? "../agent/index.html"
+                : "../admin/index.html");
+            return;
+        }
+
         const response = await fetch(window.travelerApiUrl("/bookings"), {
             credentials: "include",
             cache: "no-store"

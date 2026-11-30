@@ -55,6 +55,9 @@ public class Booking {
     @Column(nullable = false, length = 60)
     private String price;
 
+    @Column(name = "agency_id")
+    private Long agencyId;
+
     @Column(nullable = false, length = 500)
     private String notes;
 
@@ -79,6 +82,7 @@ public class Booking {
             LocalDate date,
             int quantity,
             String price,
+            Long agencyId,
             String notes
     ) {
         this.reference = reference;
@@ -92,6 +96,7 @@ public class Booking {
         this.date = date;
         this.quantity = quantity;
         this.price = price;
+        this.agencyId = agencyId;
         this.notes = notes;
         this.status = "pending";
         this.bookedAt = Instant.now();
@@ -143,6 +148,10 @@ public class Booking {
 
     public String getPrice() {
         return price;
+    }
+
+    public Long getAgencyId() {
+        return agencyId;
     }
 
     public String getNotes() {
