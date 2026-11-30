@@ -35,8 +35,19 @@
             <section class="booking-calendar flow-panel" aria-labelledby="bookingCalendarHeading">
                 <h2 id="bookingCalendarHeading">Choose your booking date</h2>
                 <p class="flow-muted">Select a date to continue with your booking.</p>
-                <label for="bookingDate">Date</label>
-                <input id="bookingDate" class="booking-date-input" type="date" required>
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <button id="calendarPrevious" class="calendar-nav" type="button" aria-label="Previous month">&larr;</button>
+                        <h3 id="calendarMonth" aria-live="polite"></h3>
+                        <button id="calendarNext" class="calendar-nav" type="button" aria-label="Next month">&rarr;</button>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                    </div>
+                    <div id="calendarDays" class="calendar-days" role="group" tabindex="-1" aria-label="Choose a day"></div>
+                </div>
+                <input id="bookingDate" type="date" hidden>
+                <p id="calendarSelectionMessage" class="calendar-selection-message" role="status">No date selected.</p>
                 <a id="checkoutLink" class="flow-primary" href="#">Continue to booking</a>
             </section>
         </section>

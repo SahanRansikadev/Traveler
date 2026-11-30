@@ -13,9 +13,24 @@ const details = document.getElementById("bookingDetails");
 const notFound = document.getElementById("bookingNotFound");
 const bookingDate = document.getElementById("bookingDate");
 const checkoutLink = document.getElementById("checkoutLink");
+const calendarMonth = document.getElementById("calendarMonth");
+const calendarDays = document.getElementById("calendarDays");
+const calendarPrevious = document.getElementById("calendarPrevious");
+const calendarNext = document.getElementById("calendarNext");
+const calendarSelectionMessage = document.getElementById("calendarSelectionMessage");
 
 function getLocalDateString(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function parseLocalDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return null;
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return getLocalDateString(date) === value ? date : null;
 }
 
 if (booking) {
@@ -36,20 +51,85 @@ if (booking) {
     });
 
     bookingDate.min = getLocalDateString(new Date());
+    const today = parseLocalDate(bookingDate.min);
+    let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let selectedDate = "";
     const requestedDate = params.get("date") || "";
-    if (/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && requestedDate >= bookingDate.min) {
+    const requestedDateValue = parseLocalDate(requestedDate);
+    if (requestedDateValue && requestedDate >= bookingDate.min) {
+        selectedDate = requestedDate;
         bookingDate.value = requestedDate;
+        visibleMonth = new Date(requestedDateValue.getFullYear(), requestedDateValue.getMonth(), 1);
+        calendarSelectionMessage.textContent =
+            `Selected ${new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(requestedDateValue)}.`;
     }
+
+    function renderCalendar() {
+        const year = visibleMonth.getFullYear();
+        const month = visibleMonth.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        calendarMonth.textContent =
+            new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(visibleMonth);
+        calendarPrevious.disabled = visibleMonth <= currentMonth;
+        calendarDays.replaceChildren();
+
+        for (let blank = 0; blank < firstWeekday; blank += 1) {
+            const spacer = document.createElement("span");
+            spacer.className = "calendar-day-spacer";
+            spacer.setAttribute("aria-hidden", "true");
+            calendarDays.append(spacer);
+        }
+
+        for (let day = 1; day <= daysInMonth; day += 1) {
+            const date = new Date(year, month, day);
+            const dateValue = getLocalDateString(date);
+            const dayButton = document.createElement("button");
+            dayButton.className = "calendar-day";
+            dayButton.type = "button";
+            dayButton.textContent = String(day);
+            dayButton.setAttribute("aria-label", new Intl.DateTimeFormat("en", {
+                dateStyle: "full"
+            }).format(date));
+            dayButton.setAttribute("aria-pressed", String(dateValue === selectedDate));
+            dayButton.disabled = date < today;
+            dayButton.addEventListener("click", () => {
+                selectedDate = dateValue;
+                bookingDate.value = dateValue;
+                calendarSelectionMessage.textContent =
+                    `Selected ${new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(date)}.`;
+                calendarDays.querySelectorAll('[aria-pressed="true"]').forEach((selectedButton) => {
+                    selectedButton.setAttribute("aria-pressed", "false");
+                });
+                dayButton.setAttribute("aria-pressed", "true");
+            });
+            calendarDays.append(dayButton);
+        }
+    }
+
+    calendarPrevious.addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1);
+        renderCalendar();
+    });
+    calendarNext.addEventListener("click", () => {
+        visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1);
+        renderCalendar();
+    });
+    renderCalendar();
 
     destinationParams.set("category", category);
     destinationParams.set("id", id);
     checkoutLink.addEventListener("click", (event) => {
-        if (!bookingDate.reportValidity()) {
+        if (!selectedDate) {
             event.preventDefault();
+            calendarSelectionMessage.textContent = "Please select a date from the calendar before continuing.";
+            calendarDays.focus();
             return;
         }
 
-        destinationParams.set("date", bookingDate.value);
+        destinationParams.set("date", selectedDate);
         checkoutLink.href = `../../checkout/index.html?${destinationParams.toString()}`;
     });
     details.hidden = false;
