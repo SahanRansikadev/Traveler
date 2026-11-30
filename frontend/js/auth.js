@@ -9,20 +9,15 @@ function showMessage(element, text, type) {
     element.className = `auth-message ${type}`;
 }
 
-function getBookingUrl() {
-    const redirect = new URLSearchParams(window.location.search).get("redirect");
-    if (redirect) {
-        try {
-            const target = new URL(redirect, window.location.href);
-            if (target.origin === window.location.origin) {
-                return target.href;
-            }
-        } catch (error) {
-            // Use the default booking page for an invalid redirect.
-        }
+function getRoleDashboardUrl(role) {
+    if (role === "ADMIN") {
+        return new URL("../admin/index.html", window.location.href).href;
+    }
+    if (role === "USER") {
+        return new URL("../booking/index.html", window.location.href).href;
     }
 
-    return new URL("../travel-booking/index.html", window.location.href).href;
+    throw new Error("The server returned an invalid account role.");
 }
 
 async function submitAuthRequest(endpoint, payload) {
@@ -51,8 +46,8 @@ if (signinForm) {
         message.className = "auth-message";
 
         try {
-            await submitAuthRequest("signin", { email, password });
-            window.location.assign(getBookingUrl());
+            const session = await submitAuthRequest("signin", { email, password });
+            window.location.assign(getRoleDashboardUrl(session.role));
         } catch (error) {
             showMessage(message, error.message || "Could not connect to the server.", "error");
         } finally {
@@ -74,8 +69,8 @@ if (signupForm) {
         button.disabled = true;
 
         try {
-            await submitAuthRequest("signup", { name, email, password });
-            window.location.assign(getBookingUrl());
+            const session = await submitAuthRequest("signup", { name, email, password });
+            window.location.assign(getRoleDashboardUrl(session.role));
         } catch (error) {
             showMessage(message, error.message || "Could not connect to the server.", "error");
         } finally {

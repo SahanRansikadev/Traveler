@@ -141,7 +141,10 @@ async function loadBookings() {
     updatePageState();
 
     try {
-        const response = await fetch("/api/bookings", { cache: "no-store" });
+        const response = await fetch(window.travelerApiUrl("/bookings"), {
+            credentials: "include",
+            cache: "no-store"
+        });
         if (!response.ok) {
             throw new Error("Could not load bookings.");
         }
@@ -167,8 +170,9 @@ async function updateDate(reference, date) {
     }
 
     try {
-        const response = await fetch(`/api/bookings/${encodeURIComponent(reference)}`, {
+        const response = await fetch(window.travelerApiUrl(`/bookings/${encodeURIComponent(reference)}`), {
             method: "PATCH",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ date })
         });
@@ -190,8 +194,9 @@ async function cancelBooking(reference) {
     }
 
     try {
-        const response = await fetch(`/api/bookings/${encodeURIComponent(reference)}`, {
+        const response = await fetch(window.travelerApiUrl(`/bookings/${encodeURIComponent(reference)}`), {
             method: "PATCH",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: "cancelled" })
         });

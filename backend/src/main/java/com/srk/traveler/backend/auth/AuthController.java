@@ -17,8 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private static final String USER_ID_ATTRIBUTE = "authenticatedUserId";
-
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
@@ -69,19 +67,19 @@ public class AuthController {
     public ResponseEntity<SessionResponse> session(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session == null) {
-            return ResponseEntity.ok(new SessionResponse(false, null, null));
+            return ResponseEntity.ok(new SessionResponse(false, null, null, null));
         }
 
-        Object userId = session.getAttribute(USER_ID_ATTRIBUTE);
+        Object userId = session.getAttribute(SessionUserResolver.USER_ID_ATTRIBUTE);
         if (!(userId instanceof Long id)) {
-            return ResponseEntity.ok(new SessionResponse(false, null, null));
+            return ResponseEntity.ok(new SessionResponse(false, null, null, null));
         }
 
         return authService.findById(id)
                 .map(user -> ResponseEntity.ok(sessionResponse(user)))
                 .orElseGet(() -> {
                     session.invalidate();
-                    return ResponseEntity.ok(new SessionResponse(false, null, null));
+                    return ResponseEntity.ok(new SessionResponse(false, null, null, null));
                 });
     }
 
@@ -99,11 +97,11 @@ public class AuthController {
         if (existingSession != null) {
             existingSession.invalidate();
         }
-        request.getSession(true).setAttribute(USER_ID_ATTRIBUTE, user.getId());
+        request.getSession(true).setAttribute(SessionUserResolver.USER_ID_ATTRIBUTE, user.getId());
     }
 
     private SessionResponse sessionResponse(User user) {
-        return new SessionResponse(true, user.getName(), user.getEmail());
+        return new SessionResponse(true, user.getName(), user.getEmail(), user.getRole().name());
     }
 
     public record SignupRequest(String name, String email, String password) {
@@ -112,6 +110,6 @@ public class AuthController {
     public record SigninRequest(String email, String password) {
     }
 
-    public record SessionResponse(boolean authenticated, String name, String email) {
+    public record SessionResponse(boolean authenticated, String name, String email, String role) {
     }
 }

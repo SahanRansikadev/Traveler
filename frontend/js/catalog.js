@@ -1,6 +1,6 @@
 const catalogRoot = document.getElementById("catalogRoot");
 const category = catalogRoot.dataset.category;
-const catalog = window.travelerCatalog[category] || [];
+let catalog = [];
 const searchInput = document.getElementById("catalogSearch");
 const results = document.getElementById("catalogResults");
 const emptyMessage = document.getElementById("catalogEmpty");
@@ -94,6 +94,20 @@ function renderCatalog() {
     });
 }
 
+async function loadCatalog() {
+    try {
+        const services = await window.loadTravelerCatalog();
+        catalog = services[category] || [];
+        renderCatalog();
+    } catch (error) {
+        results.replaceChildren();
+        emptyMessage.hidden = false;
+        emptyMessage.textContent = error instanceof Error
+            ? error.message
+            : "Could not load the service catalog.";
+    }
+}
+
 searchInput.addEventListener("input", renderCatalog);
 document.getElementById("catalogSearchForm").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -101,4 +115,4 @@ document.getElementById("catalogSearchForm").addEventListener("submit", (event) 
     renderCatalog();
 });
 
-renderCatalog();
+void loadCatalog();

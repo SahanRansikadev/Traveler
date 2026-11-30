@@ -89,7 +89,7 @@
 
 .planner-form select:focus {
     border-color: var(--color-sun);
-    outline: 2px solid #f0a53a40;
+    outline: 2px solid rgba(255, 255, 255, 0.25);
 }
 
 .planner-form select:disabled {
@@ -99,7 +99,7 @@
 
 .planner-error {
     grid-column: 1 / -1;
-    color: #f87171;
+    color: #fff;
 }
 
 .planner-continue {

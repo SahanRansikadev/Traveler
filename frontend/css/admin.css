@@ -1,0 +1,498 @@
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px max(20px, calc((100% - 1152px) / 2));
+    border-bottom: 1px solid var(--color-line);
+    background: #000;
+}
+
+.admin-identity,
+.admin-tabs,
+.admin-form-actions,
+.admin-calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-identity {
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.admin-main {
+    width: min(100% - 40px, 1152px);
+    margin: 0 auto;
+    padding: 50px 0 90px;
+}
+
+.admin-heading h1 {
+    margin-top: 8px;
+    font-size: clamp(36px, 6vw, 52px);
+}
+
+.admin-heading > p:last-child,
+.admin-section-heading p {
+    margin-top: 8px;
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.admin-eyebrow {
+    color: var(--color-sun);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.admin-tabs {
+    margin: 30px 0 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-line);
+    overflow-x: auto;
+}
+
+.admin-tab {
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.admin-tab:hover,
+.admin-tab[aria-selected="true"] {
+    border-color: var(--color-sun);
+    color: var(--color-sun);
+}
+
+.admin-view {
+    min-width: 0;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.admin-stat,
+.admin-panel,
+.admin-booking-card,
+.admin-service-card,
+.admin-user-card {
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-surface);
+}
+
+.admin-stat {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+}
+
+.admin-stat span {
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.admin-stat strong {
+    color: var(--color-sun);
+    font-size: 28px;
+}
+
+.admin-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.admin-panel {
+    padding: 22px;
+}
+
+.admin-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-section-heading h2,
+.admin-day-panel h2 {
+    font-size: 22px;
+}
+
+.admin-section-heading p {
+    font-size: 13px;
+}
+
+.admin-calendar-nav {
+    flex-shrink: 0;
+}
+
+.admin-calendar-nav strong {
+    min-width: 130px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.admin-calendar-nav button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: #000;
+    color: var(--color-fg);
+    cursor: pointer;
+}
+
+.admin-calendar-nav button:hover {
+    border-color: var(--color-sun);
+    color: var(--color-sun);
+}
+
+.admin-calendar-weekdays,
+.admin-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.admin-calendar-weekdays {
+    margin-bottom: 8px;
+    color: var(--color-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.admin-calendar-weekdays span {
+    padding: 6px 0;
+}
+
+.admin-calendar-day,
+.admin-calendar-spacer {
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.admin-calendar-day {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-fg);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+
+.admin-calendar-day:hover,
+.admin-calendar-day[aria-pressed="true"] {
+    border-color: var(--color-sun);
+    background: var(--color-sun);
+    color: #000;
+}
+
+.admin-calendar-day.has-bookings::after {
+    position: absolute;
+    right: 5px;
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-sun);
+    content: "";
+}
+
+.admin-calendar-day[aria-pressed="true"].has-bookings::after {
+    background: #000;
+}
+
+.admin-day-panel h2 {
+    margin-bottom: 16px;
+}
+
+.admin-booking-list,
+.admin-service-list,
+.admin-user-list {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-booking-card,
+.admin-service-card,
+.admin-user-card {
+    padding: 18px;
+}
+
+.admin-booking-heading,
+.admin-card-heading,
+.admin-booking-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.admin-booking-heading h3,
+.admin-card-heading h3 {
+    font-family: var(--font-sans);
+    font-size: 16px;
+}
+
+.admin-booking-meta,
+.admin-booking-controls {
+    display: grid;
+    gap: 9px;
+    margin-top: 14px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.admin-booking-meta strong {
+    color: var(--color-fg);
+    font-weight: 600;
+}
+
+.admin-booking-type {
+    color: var(--color-sun);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.admin-booking-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 0.7fr) auto;
+    align-items: end;
+}
+
+.admin-booking-controls label,
+.admin-service-form label {
+    display: grid;
+    gap: 7px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.admin-booking-controls input,
+.admin-booking-controls select,
+.admin-service-form input,
+.admin-service-form select,
+.admin-service-form textarea,
+.admin-user-card select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    background: #000;
+    color: var(--color-fg);
+    font: inherit;
+    font-size: 13px;
+}
+
+.admin-primary-button,
+.admin-secondary-button,
+.admin-danger-button {
+    min-height: 38px;
+    padding: 9px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: #000;
+    color: var(--color-fg);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-primary-button {
+    border-color: var(--color-sun);
+    background: var(--color-sun);
+    color: #000;
+}
+
+.admin-primary-button:hover {
+    background: #000;
+    color: var(--color-sun);
+}
+
+.admin-secondary-button:hover {
+    border-color: var(--color-sun);
+    color: var(--color-sun);
+}
+
+.admin-danger-button:hover {
+    border-color: var(--color-sun);
+    background: var(--color-sun);
+    color: #000;
+}
+
+.admin-services-layout {
+    display: grid;
+    grid-template-columns: minmax(290px, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.admin-service-form {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-service-form h3 {
+    font-size: 20px;
+}
+
+.admin-form-actions {
+    flex-wrap: wrap;
+}
+
+.admin-service-card p,
+.admin-user-card p {
+    margin-top: 8px;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.admin-service-card .admin-service-price {
+    color: var(--color-sun);
+    font-weight: 700;
+}
+
+.admin-service-card .admin-service-facilities {
+    color: var(--color-fg);
+}
+
+.admin-user-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.3fr) auto;
+    align-items: center;
+    gap: 18px;
+}
+
+.admin-user-card h3 {
+    font-family: var(--font-sans);
+    font-size: 15px;
+}
+
+.admin-muted {
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-error {
+    margin: 18px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    color: var(--color-fg);
+    font-size: 13px;
+}
+
+.admin-access-message {
+    width: min(100% - 40px, 1152px);
+    margin: 50px auto;
+    color: var(--color-muted);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 850px) {
+    .admin-overview-grid,
+    .admin-services-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 580px) {
+    .admin-header {
+        padding: 14px 20px;
+    }
+
+    .admin-identity {
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .admin-identity .admin-secondary-button {
+        min-height: 34px;
+        padding: 7px 10px;
+    }
+
+    .admin-main {
+        width: min(100% - 28px, 1152px);
+        padding-top: 34px;
+    }
+
+    .admin-stats {
+        gap: 10px;
+    }
+
+    .admin-stat {
+        padding: 14px;
+    }
+
+    .admin-stat strong {
+        font-size: 24px;
+    }
+
+    .admin-panel {
+        padding: 16px;
+    }
+
+    .admin-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-calendar-nav {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .admin-calendar-weekdays,
+    .admin-calendar-days {
+        gap: 2px;
+    }
+
+    .admin-booking-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .admin-booking-controls .admin-primary-button {
+        grid-column: 1 / -1;
+    }
+
+    .admin-booking-heading {
+        flex-direction: column;
+    }
+
+    .admin-user-card {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
