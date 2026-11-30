@@ -5,8 +5,10 @@ import com.srk.traveler.backend.catalog.ServiceListingRepository;
 import com.srk.traveler.backend.user.User;
 import com.srk.traveler.backend.user.UserRepository;
 import com.srk.traveler.backend.user.UserRole;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class AgencyService {
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final Set<String> SERVICE_TYPES = Set.of("hotel", "transport", "travel");
 
     private final AgencyRepository agencyRepository;
     private final UserRepository userRepository;
@@ -37,13 +40,27 @@ public class AgencyService {
         return agencyRepository.findAllByOrderByNameAsc();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Agency findForAgent(Long userId) {
-        return agencyRepository.findByAgent_Id(userId)
+        Agency agency = agencyRepository.findByAgent_Id(userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "Your AGENT account has not been assigned to an agency."
                 ));
+        if (agency.getServiceTypes().isEmpty()) {
+            agency.update(
+                    agency.getName(),
+                    agency.getEmail(),
+                    agency.getPhone(),
+                    agency.getLocation(),
+                    agency.getRegistrationName(),
+                    agency.getDescription(),
+                    agency.getAgent(),
+                    List.of("hotel", "transport", "travel")
+            );
+            return agencyRepository.save(agency);
+        }
+        return agency;
     }
 
     @Transactional
@@ -54,8 +71,10 @@ public class AgencyService {
                 agency.email(),
                 agency.phone(),
                 agency.location(),
+                agency.registrationName(),
                 agency.description(),
-                agency.agent()
+                agency.agent(),
+                agency.serviceTypes()
         ));
     }
 
@@ -77,10 +96,90 @@ public class AgencyService {
                 agency.email(),
                 agency.phone(),
                 agency.location(),
+                agency.registrationName(),
                 agency.description(),
-                agency.agent()
+                agency.agent(),
+                agency.serviceTypes()
         );
         return agencyRepository.save(existing);
+    }
+
+    @Transactional
+    public Agency assignAgent(User agent, List<String> requestedServiceTypes) {
+        List<String> serviceTypes = normalizeServiceTypes(requestedServiceTypes, true);
+        Agency existing = agencyRepository.findByAgent_Id(agent.getId()).orElse(null);
+        if (existing != null) {
+            existing.update(
+                    existing.getName(),
+                    existing.getEmail(),
+                    existing.getPhone(),
+                    existing.getLocation(),
+                    existing.getRegistrationName(),
+                    existing.getDescription(),
+                    agent,
+                    serviceTypes
+            );
+            return agencyRepository.save(existing);
+        }
+
+        return agencyRepository.save(new Agency(
+                agent.getName(),
+                agent.getEmail(),
+                "Not provided",
+                "Not provided",
+                null,
+                "",
+                agent,
+                serviceTypes
+        ));
+    }
+
+    @Transactional
+    public void unassignAgent(Long userId) {
+        agencyRepository.findByAgent_Id(userId).ifPresent(Agency::unassignAgent);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> serviceTypesForAgent(Long userId) {
+        return agencyRepository.findByAgent_Id(userId)
+                .map(agency -> agency.getServiceTypes().isEmpty()
+                        ? List.of("hotel", "transport", "travel")
+                        : agency.getServiceTypes())
+                .orElse(List.of());
+    }
+
+    @Transactional
+    public Agency updateAgentProfile(Long userId, AgentProfileRequest request) {
+        if (request == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter your profile details.");
+        }
+        Agency agency = findForAgent(userId);
+        String name = required(request.name(), "company name", 120);
+        String registrationName = required(request.registrationName(), "registered name", 120);
+        String email = required(request.email(), "contact email", 254).toLowerCase(Locale.ROOT);
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid contact email address.");
+        }
+        String phone = required(request.phone(), "contact phone", 25);
+        if (phone.length() < 7) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid contact phone number.");
+        }
+        String location = required(request.location(), "location", 160);
+        String description = request.description() == null ? "" : request.description().trim();
+        if (description.length() > 2000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile description cannot exceed 2000 characters.");
+        }
+        agency.update(
+                name,
+                email,
+                phone,
+                location,
+                registrationName,
+                description,
+                agency.getAgent(),
+                agency.getServiceTypes()
+        );
+        return agencyRepository.save(agency);
     }
 
     @Transactional
@@ -110,6 +209,9 @@ public class AgencyService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid agency phone number.");
         }
         String location = required(request.location(), "agency location", 160);
+        String registrationName = request.registrationName() == null || request.registrationName().isBlank()
+                ? null
+                : required(request.registrationName(), "registered name", 120);
         String description = request.description() == null ? "" : request.description().trim();
         if (description.length() > 2000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Agency description cannot exceed 2000 characters.");
@@ -118,7 +220,16 @@ public class AgencyService {
             if (currentAgencyId == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Assign an AGENT account to this agency.");
             }
-            return new ValidatedAgency(name, email, phone, location, description, null);
+            return new ValidatedAgency(
+                    name,
+                    email,
+                    phone,
+                    location,
+                    registrationName,
+                    description,
+                    null,
+                    normalizeServiceTypes(request.serviceTypes(), false)
+            );
         }
         User agent = userRepository.findById(request.agentUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agent account not found."));
@@ -134,7 +245,39 @@ public class AgencyService {
             }
         });
 
-        return new ValidatedAgency(name, email, phone, location, description, agent);
+        List<String> serviceTypes = normalizeServiceTypes(request.serviceTypes(), false);
+        return new ValidatedAgency(name, email, phone, location, registrationName, description, agent, serviceTypes);
+    }
+
+    private List<String> normalizeServiceTypes(List<String> values, boolean required) {
+        if (values == null || values.isEmpty()) {
+            if (required) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select at least one service type.");
+            }
+            return List.copyOf(SERVICE_TYPES);
+        }
+        LinkedHashSet<String> normalized = new LinkedHashSet<>();
+        for (String value : values) {
+            String serviceType = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+            if (!SERVICE_TYPES.contains(serviceType)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose valid service types.");
+            }
+            normalized.add(serviceType);
+        }
+        if (required && normalized.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select at least one service type.");
+        }
+        return List.copyOf(normalized);
+    }
+
+    public void requireAllowedServiceType(Agency agency, String serviceType) {
+        String normalized = serviceType == null ? "" : serviceType.trim().toLowerCase(Locale.ROOT);
+        if (!agency.getServiceTypes().contains(normalized)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Your account is not assigned to manage this service type."
+            );
+        }
     }
 
     private String required(String value, String field, int maximumLength) {
@@ -154,7 +297,29 @@ public class AgencyService {
             String phone,
             String location,
             String description,
-            Long agentUserId
+            Long agentUserId,
+            String registrationName,
+            List<String> serviceTypes
+    ) {
+        public AgencyRequest(
+                String name,
+                String email,
+                String phone,
+                String location,
+                String description,
+                Long agentUserId
+        ) {
+            this(name, email, phone, location, description, agentUserId, null, null);
+        }
+    }
+
+    public record AgentProfileRequest(
+            String name,
+            String registrationName,
+            String email,
+            String phone,
+            String location,
+            String description
     ) {
     }
 
@@ -163,8 +328,10 @@ public class AgencyService {
             String email,
             String phone,
             String location,
+            String registrationName,
             String description,
-            User agent
+            User agent,
+            List<String> serviceTypes
     ) {
     }
 }

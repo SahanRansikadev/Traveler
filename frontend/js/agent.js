@@ -5,6 +5,8 @@ const agentBookingsList = document.getElementById("agentBookings");
 const agentServicesList = document.getElementById("agentServices");
 const agentServiceForm = document.getElementById("agentServiceForm");
 const agentServiceFormError = document.getElementById("agentServiceFormError");
+const agentProfileForm = document.getElementById("agentProfileForm");
+const agentProfileFormError = document.getElementById("agentProfileFormError");
 
 let agency = null;
 let bookings = [];
@@ -74,7 +76,27 @@ function renderAgency() {
     document.getElementById("agencyEmail").textContent = `Email: ${agency.email}`;
     document.getElementById("agencyPhone").textContent = `Phone: ${agency.phone}`;
     document.getElementById("agencyLocation").textContent = `Location: ${agency.location}`;
+    document.getElementById("agencyRegistrationName").textContent =
+        `Registered name: ${agency.registrationName || "Not provided"}`;
+    document.getElementById("agencyServiceTypes").textContent =
+        `Service types: ${agency.serviceTypes.map((type) => type[0].toUpperCase() + type.slice(1)).join(", ")}`;
     document.getElementById("agencyDescription").textContent = agency.description;
+    document.getElementById("agentProfileCompany").value = agency.name;
+    document.getElementById("agentProfileRegistrationName").value = agency.registrationName || "";
+    document.getElementById("agentProfileEmail").value = agency.email;
+    document.getElementById("agentProfilePhone").value = agency.phone === "Not provided" ? "" : agency.phone;
+    document.getElementById("agentProfileLocation").value =
+        agency.location === "Not provided" ? "" : agency.location;
+    document.getElementById("agentProfileDescription").value = agency.description;
+    const categorySelect = document.getElementById("agentServiceCategory");
+    categorySelect.replaceChildren();
+    const typeLabels = { hotel: "Hotel", transport: "Transport", travel: "Travel" };
+    agency.serviceTypes.forEach((type) => {
+        const option = document.createElement("option");
+        option.value = type;
+        option.textContent = typeLabels[type];
+        categorySelect.append(option);
+    });
 }
 
 function renderBookings() {
@@ -244,12 +266,13 @@ function renderServices() {
 
 async function loadDashboard() {
     const result = await request("/agent", { cache: "no-store" });
-    if (!result || !result.agency || !Array.isArray(result.bookings) || !Array.isArray(result.services)) {
+    if (!result || !result.agency || !Array.isArray(result.agency.serviceTypes)
+        || !Array.isArray(result.bookings) || !Array.isArray(result.services)) {
         throw new Error("The agency dashboard response is invalid.");
     }
     agency = result.agency;
     bookings = result.bookings;
-    services = result.services;
+    services = result.services.filter((service) => agency.serviceTypes.includes(service.category));
     agentError.hidden = true;
     renderAgency();
     renderBookings();
@@ -289,6 +312,34 @@ agentServiceForm.addEventListener("submit", async (event) => {
     } catch (error) {
         agentServiceFormError.textContent = error instanceof Error ? error.message : "Could not save the listing.";
         agentServiceFormError.hidden = false;
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
+agentProfileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    agentProfileFormError.hidden = true;
+    const saveButton = document.getElementById("agentProfileSave");
+    saveButton.disabled = true;
+    try {
+        await request("/agent/profile", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: document.getElementById("agentProfileCompany").value.trim(),
+                registrationName: document.getElementById("agentProfileRegistrationName").value.trim(),
+                email: document.getElementById("agentProfileEmail").value.trim(),
+                phone: document.getElementById("agentProfilePhone").value.trim(),
+                location: document.getElementById("agentProfileLocation").value.trim(),
+                description: document.getElementById("agentProfileDescription").value.trim()
+            })
+        });
+        await loadDashboard();
+        setActiveView("profile");
+    } catch (error) {
+        agentProfileFormError.textContent = error instanceof Error ? error.message : "Could not save your profile.";
+        agentProfileFormError.hidden = false;
     } finally {
         saveButton.disabled = false;
     }

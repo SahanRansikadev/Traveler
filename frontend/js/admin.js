@@ -390,21 +390,55 @@ function renderUsers() {
             option.selected = user.role === role;
             roleSelect.append(option);
         });
+        const serviceTypeSelect = document.createElement("select");
+        serviceTypeSelect.multiple = true;
+        serviceTypeSelect.setAttribute("aria-label", `Service types for ${user.name}`);
+        serviceTypeSelect.title = "Hold Ctrl (Windows) or Command (Mac) to select multiple types";
+        const serviceTypeLabels = { hotel: "Hotel", transport: "Transport", travel: "Travel" };
+        Object.entries(serviceTypeLabels).forEach(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            option.selected = user.serviceTypes.includes(value);
+            serviceTypeSelect.append(option);
+        });
+        serviceTypeSelect.hidden = roleSelect.value !== "AGENT";
+        serviceTypeSelect.required = roleSelect.value === "AGENT";
         const saveButton = document.createElement("button");
         saveButton.type = "button";
         saveButton.className = "admin-primary-button";
         saveButton.textContent = "Save role";
         saveButton.disabled = true;
+        const updateSaveState = () => {
+            serviceTypeSelect.hidden = roleSelect.value !== "AGENT";
+            serviceTypeSelect.required = roleSelect.value === "AGENT";
+            const selectedTypes = [...serviceTypeSelect.selectedOptions]
+                .map((option) => option.value)
+                .sort();
+            const currentTypes = [...user.serviceTypes].sort();
+            const typeChanged = selectedTypes.join(",") !== currentTypes.join(",");
+            saveButton.disabled = roleSelect.value === user.role
+                ? !typeChanged
+                : roleSelect.value === "AGENT" && selectedTypes.length === 0;
+        };
         roleSelect.addEventListener("change", () => {
-            saveButton.disabled = roleSelect.value === user.role;
+            updateSaveState();
         });
+        serviceTypeSelect.addEventListener("change", updateSaveState);
         saveButton.addEventListener("click", async () => {
+            if (roleSelect.value === "AGENT" && serviceTypeSelect.selectedOptions.length === 0) {
+                showError("Select at least one service type for an agent.");
+                return;
+            }
             saveButton.disabled = true;
             try {
                 await request(`/admin/users/${user.id}/role`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ role: roleSelect.value })
+                    body: JSON.stringify({
+                        role: roleSelect.value,
+                        serviceTypes: [...serviceTypeSelect.selectedOptions].map((option) => option.value)
+                    })
                 });
                 await loadUsers();
                 await loadAgencies();
@@ -413,7 +447,25 @@ function renderUsers() {
                 saveButton.disabled = false;
             }
         });
-        card.append(details, roleSelect, saveButton);
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "admin-danger-button";
+        deleteButton.textContent = "Delete user";
+        deleteButton.addEventListener("click", async () => {
+            if (!window.confirm(`Delete ${user.name}? Their booking history will also be deleted.`)) {
+                return;
+            }
+            deleteButton.disabled = true;
+            try {
+                await request(`/admin/users/${user.id}`, { method: "DELETE" });
+                await loadUsers();
+                await loadAgencies();
+            } catch (error) {
+                showError(error instanceof Error ? error.message : "Could not delete the user.");
+                deleteButton.disabled = false;
+            }
+        });
+        card.append(details, roleSelect, serviceTypeSelect, saveButton, deleteButton);
         adminUsersList.append(card);
     });
 }
@@ -473,6 +525,10 @@ function editAgency(agency) {
     document.getElementById("agencyPhone").value = agency.phone;
     document.getElementById("agencyLocation").value = agency.location;
     document.getElementById("agencyDescription").value = agency.description;
+    document.getElementById("agencyRegistrationName").value = agency.registrationName || "";
+    [...document.getElementById("agencyServiceTypes").options].forEach((option) => {
+        option.selected = agency.serviceTypes.includes(option.value);
+    });
     renderAgencyAgentOptions(agency.agentUserId);
     document.getElementById("agencyFormTitle").textContent = "Update agency";
     document.getElementById("agencySaveButton").textContent = "Save agency";
@@ -501,6 +557,10 @@ function renderAgencies() {
             createTextElement("p", "", agency.location),
             createTextElement("p", "", agency.email),
             createTextElement("p", "", agency.phone),
+            createTextElement("p", "", agency.registrationName
+                ? `Registered name: ${agency.registrationName}`
+                : "Registered name: not provided"),
+            createTextElement("p", "", `Service types: ${agency.serviceTypes.join(", ")}`),
             createTextElement("p", "", agency.agentName
                 ? `Agent: ${agency.agentName} (${agency.agentEmail})`
                 : "Agent: not assigned"),
@@ -596,6 +656,9 @@ agencyForm.addEventListener("submit", async (event) => {
         phone: document.getElementById("agencyPhone").value.trim(),
         location: document.getElementById("agencyLocation").value.trim(),
         description: document.getElementById("agencyDescription").value.trim(),
+        registrationName: document.getElementById("agencyRegistrationName").value.trim(),
+        serviceTypes: [...document.getElementById("agencyServiceTypes").selectedOptions]
+            .map((option) => option.value),
         agentUserId: document.getElementById("agencyAgent").value
             ? Number(document.getElementById("agencyAgent").value)
             : null

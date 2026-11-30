@@ -100,6 +100,31 @@ class AgencyServiceTests {
         );
     }
 
+    @Test
+    void agentProfileStoresMultipleAllowedTypesAndRejectsUnassignedTypes() {
+        User agent = createAgent("agent@example.com");
+        Agency agency = agencyService.assignAgent(agent, List.of("hotel", "travel"));
+
+        assertEquals(List.of("hotel", "travel"), agency.getServiceTypes());
+        assertThrows(
+                ResponseStatusException.class,
+                () -> agencyService.requireAllowedServiceType(agency, "transport")
+        );
+
+        Agency updated = agencyService.updateAgentProfile(agent.getId(), new AgencyService.AgentProfileRequest(
+                "Island Stays",
+                "Island Stays (Pvt) Ltd",
+                "contact@island.example",
+                "0771234567",
+                "Galle",
+                "Boutique accommodation"
+        ));
+        assertEquals("Island Stays", updated.getName());
+        assertEquals("Island Stays (Pvt) Ltd", updated.getRegistrationName());
+        assertEquals("contact@island.example", updated.getEmail());
+        assertEquals(List.of("hotel", "travel"), updated.getServiceTypes());
+    }
+
     private User createAgent(String email) {
         User agent = authService.register("Agency Agent", email, "password123");
         agent.setRole(UserRole.AGENT);

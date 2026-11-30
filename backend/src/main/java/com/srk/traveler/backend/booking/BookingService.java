@@ -120,6 +120,15 @@ public class BookingService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<BookingResponse> listForAgency(Long agencyId, List<String> serviceTypes) {
+        return bookingRepository.findAllByAgencyIdOrderByBookedAtDesc(agencyId)
+                .stream()
+                .filter(booking -> serviceTypes.contains(booking.getCategory()))
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public BookingResponse updateForAdmin(String reference, UpdateBookingRequest request) {
         Booking booking = findByReference(reference);
@@ -128,9 +137,17 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingResponse updateForAgency(Long agencyId, String reference, UpdateBookingRequest request) {
+    public BookingResponse updateForAgency(
+            Long agencyId,
+            String reference,
+            UpdateBookingRequest request,
+            List<String> serviceTypes
+    ) {
         Booking booking = bookingRepository.findByReferenceAndAgencyId(reference, agencyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found."));
+        if (!serviceTypes.contains(booking.getCategory())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found.");
+        }
         applyUpdate(booking, request, true);
         return toResponse(bookingRepository.save(booking));
     }
