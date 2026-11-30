@@ -2,15 +2,34 @@ const checkoutParams = new URLSearchParams(window.location.search);
 const checkoutCategory = checkoutParams.get("category") || "";
 const checkoutId = checkoutParams.get("id") || "";
 const selectedGuests = Number(checkoutParams.get("guests"));
-const checkoutBooking = (window.travelerCatalog[checkoutCategory] || []).find((item) => item.id === checkoutId);
 const checkoutLayout = document.getElementById("checkoutLayout");
 const checkoutNotFound = document.getElementById("checkoutNotFound");
+const checkoutLoadError = document.getElementById("checkoutLoadError");
 const checkoutForm = document.getElementById("checkoutForm");
 const checkoutError = document.getElementById("checkoutError");
 const checkoutSubmit = document.getElementById("checkoutSubmit");
 
-if (checkoutBooking) {
-    const quantityLabel = checkoutCategory === "hotel" ? "Nights" : checkoutCategory === "transport" ? "Passengers" : "Guests";
+async function initializeCheckout() {
+    let catalog;
+    try {
+        catalog = await window.loadTravelerCatalog();
+    } catch (error) {
+        checkoutLoadError.textContent = error instanceof Error ? error.message : "Could not load this service.";
+        checkoutLoadError.hidden = false;
+        return;
+    }
+
+    const checkoutBooking = (catalog[checkoutCategory] || []).find((item) => item.id === checkoutId);
+    checkoutLoadError.hidden = true;
+    if (!checkoutBooking) {
+        checkoutLayout.hidden = true;
+        checkoutNotFound.hidden = false;
+        return;
+    }
+
+    const quantityLabel = checkoutCategory === "hotel"
+        ? "Nights"
+        : checkoutCategory === "transport" ? "Passengers" : "Guests";
     document.title = `Checkout | ${checkoutBooking.name}`;
     document.getElementById("checkoutItemName").textContent = checkoutBooking.name;
     document.getElementById("checkoutItemLocation").textContent = checkoutBooking.location;
@@ -64,14 +83,15 @@ if (checkoutBooking) {
         };
 
         try {
-            const response = await fetch("/api/bookings", {
+            const response = await fetch(window.travelerApiUrl("/bookings"), {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
             });
             const result = await response.json();
             if (!response.ok) {
-                throw new Error(result.error || "Unable to submit your request.");
+                throw new Error(result.detail || result.message || result.error || "Unable to submit your request.");
             }
             if (!result.reference) {
                 throw new Error("The booking response did not include a reference.");
@@ -87,7 +107,6 @@ if (checkoutBooking) {
             checkoutSubmit.textContent = "Continue to card payment";
         }
     });
-} else {
-    checkoutLayout.hidden = true;
-    checkoutNotFound.hidden = false;
 }
+
+void initializeCheckout();

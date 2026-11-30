@@ -8,9 +8,9 @@ const destinationParams = new URLSearchParams();
         destinationParams.set(key, value);
     }
 });
-const booking = (window.travelerCatalog[category] || []).find((item) => item.id === id);
 const details = document.getElementById("bookingDetails");
 const notFound = document.getElementById("bookingNotFound");
+const loadError = document.getElementById("bookingLoadError");
 const bookingDate = document.getElementById("bookingDate");
 const checkoutLink = document.getElementById("checkoutLink");
 const calendarMonth = document.getElementById("calendarMonth");
@@ -33,7 +33,24 @@ function parseLocalDate(value) {
     return getLocalDateString(date) === value ? date : null;
 }
 
-if (booking) {
+async function initializeBookingDetails() {
+    let catalog;
+    try {
+        catalog = await window.loadTravelerCatalog();
+    } catch (error) {
+        loadError.textContent = error instanceof Error ? error.message : "Could not load this service.";
+        loadError.hidden = false;
+        return;
+    }
+
+    const booking = (catalog[category] || []).find((item) => item.id === id);
+    loadError.hidden = true;
+    if (!booking) {
+        details.hidden = true;
+        notFound.hidden = false;
+        return;
+    }
+
     document.title = `${booking.name} | Traveler`;
     document.getElementById("bookingName").textContent = booking.name;
     document.getElementById("bookingLocation").textContent = booking.location;
@@ -134,7 +151,6 @@ if (booking) {
     });
     details.hidden = false;
     notFound.hidden = true;
-} else {
-    details.hidden = true;
-    notFound.hidden = false;
 }
+
+void initializeBookingDetails();

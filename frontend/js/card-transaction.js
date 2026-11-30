@@ -2,9 +2,9 @@ const paymentParams = new URLSearchParams(window.location.search);
 const paymentCategory = paymentParams.get("category") || "";
 const paymentId = paymentParams.get("id") || "";
 const paymentReference = paymentParams.get("reference") || "";
-const paymentBooking = (window.travelerCatalog[paymentCategory] || []).find((item) => item.id === paymentId);
 const paymentLayout = document.getElementById("paymentLayout");
 const paymentNotFound = document.getElementById("paymentNotFound");
+const paymentLoadError = document.getElementById("paymentLoadError");
 const paymentForm = document.getElementById("paymentForm");
 const paymentError = document.getElementById("paymentError");
 const paymentSubmit = document.getElementById("paymentSubmit");
@@ -13,14 +13,32 @@ const cardNumber = document.getElementById("cardNumber");
 const cardExpiry = document.getElementById("cardExpiry");
 const cardCvv = document.getElementById("cardCvv");
 
-if (paymentBooking) {
+async function initializePayment() {
+    let catalog;
+    try {
+        catalog = await window.loadTravelerCatalog();
+    } catch (error) {
+        paymentLoadError.textContent = error instanceof Error ? error.message : "Could not load this service.";
+        paymentLoadError.hidden = false;
+        return;
+    }
+
+    const paymentBooking = (catalog[paymentCategory] || []).find((item) => item.id === paymentId);
+    paymentLoadError.hidden = true;
+    if (!paymentBooking) {
+        paymentLayout.hidden = true;
+        paymentNotFound.hidden = false;
+        return;
+    }
+
     document.title = `Card payment | ${paymentBooking.name}`;
     document.getElementById("paymentItemName").textContent = paymentBooking.name;
     document.getElementById("paymentItemLocation").textContent = paymentBooking.location;
     document.getElementById("paymentItemImage").src = paymentBooking.image;
     document.getElementById("paymentItemImage").alt = paymentBooking.name;
     document.getElementById("paymentPrice").textContent = paymentBooking.price;
-    document.getElementById("paymentReference").textContent = paymentReference ? `Reference: ${paymentReference}` : "";
+    document.getElementById("paymentReference").textContent =
+        paymentReference ? `Reference: ${paymentReference}` : "";
     document.getElementById("paymentBack").href =
         `../../checkout/index.html?category=${encodeURIComponent(paymentCategory)}&id=${encodeURIComponent(paymentId)}`;
     paymentLayout.hidden = false;
@@ -77,8 +95,9 @@ if (paymentBooking) {
         paymentSubmit.disabled = true;
         paymentSubmit.textContent = "Confirming...";
         try {
-            const response = await fetch(`/api/bookings/${encodeURIComponent(paymentReference)}`, {
+            const response = await fetch(window.travelerApiUrl(`/bookings/${encodeURIComponent(paymentReference)}`), {
                 method: "PATCH",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: "confirmed" })
             });
@@ -94,7 +113,6 @@ if (paymentBooking) {
             paymentSubmit.textContent = "Confirm payment";
         }
     });
-} else {
-    paymentLayout.hidden = true;
-    paymentNotFound.hidden = false;
 }
+
+void initializePayment();

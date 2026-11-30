@@ -4,6 +4,7 @@ const authNavigationApiUrl = window.TRAVELER_API_BASE_URL ||
 const signinButtons = document.getElementById("nav-auth");
 const accountMenu = document.getElementById("nav-account");
 const accountName = document.getElementById("nav-user-name");
+const adminLink = document.getElementById("nav-admin");
 const signoutButton = document.getElementById("nav-signout");
 
 async function loadNavigationSession() {
@@ -24,6 +25,9 @@ async function loadNavigationSession() {
             accountName.textContent = session.name;
             signinButtons.hidden = true;
             accountMenu.hidden = false;
+            if (adminLink && session.role === "ADMIN") {
+                adminLink.hidden = false;
+            }
         }
     } catch (error) {
         console.error("Could not load the signed-in user.", error);

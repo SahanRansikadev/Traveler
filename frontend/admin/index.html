@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage Traveler bookings, services, and users.">
+    <title>Admin dashboard | Traveler</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+    <header class="admin-header">
+        <a href="../index.html" class="logo">Traveler</a>
+        <div class="admin-identity">
+            <span id="adminUserName"></span>
+            <button id="adminSignout" type="button" class="admin-secondary-button">Sign out</button>
+        </div>
+    </header>
+
+    <main id="adminDashboard" class="admin-main" hidden>
+        <div class="admin-heading">
+            <p class="admin-eyebrow">TRAVELER MANAGEMENT</p>
+            <h1>Admin dashboard</h1>
+            <p>Manage bookings, travel services, and user access.</p>
+        </div>
+        <p id="adminError" class="admin-error" role="alert" hidden></p>
+
+        <nav class="admin-tabs" aria-label="Admin dashboard sections">
+            <button type="button" class="admin-tab" data-view="overview" aria-selected="true">Overview</button>
+            <button type="button" class="admin-tab" data-view="bookings" aria-selected="false">Bookings</button>
+            <button type="button" class="admin-tab" data-view="services" aria-selected="false">Services</button>
+            <button type="button" class="admin-tab" data-view="users" aria-selected="false">Users</button>
+        </nav>
+
+        <section id="view-overview" class="admin-view">
+            <div class="admin-stats">
+                <article class="admin-stat"><span>Total bookings</span><strong id="totalBookings">0</strong></article>
+                <article class="admin-stat"><span>Hotels</span><strong id="hotelBookings">0</strong></article>
+                <article class="admin-stat"><span>Transport</span><strong id="transportBookings">0</strong></article>
+                <article class="admin-stat"><span>Travel</span><strong id="travelBookings">0</strong></article>
+            </div>
+
+            <div class="admin-overview-grid">
+                <section class="admin-panel admin-calendar-panel" aria-labelledby="adminCalendarTitle">
+                    <div class="admin-section-heading">
+                        <div>
+                            <h2 id="adminCalendarTitle">Booking calendar</h2>
+                            <p>Select a day to see its bookings and booking times.</p>
+                        </div>
+                        <div class="admin-calendar-nav">
+                            <button id="adminCalendarPrevious" type="button" aria-label="Previous month">&larr;</button>
+                            <strong id="adminCalendarMonth" aria-live="polite"></strong>
+                            <button id="adminCalendarNext" type="button" aria-label="Next month">&rarr;</button>
+                        </div>
+                    </div>
+                    <div class="admin-calendar-weekdays" aria-hidden="true">
+                        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                    </div>
+                    <div id="adminCalendarDays" class="admin-calendar-days" aria-label="Choose a booking date"></div>
+                </section>
+
+                <section class="admin-panel admin-day-panel" aria-labelledby="adminSelectedDate">
+                    <h2 id="adminSelectedDate">Bookings on selected day</h2>
+                    <p id="adminDayEmpty" class="admin-muted">Select a day on the calendar.</p>
+                    <div id="adminDayBookings" class="admin-booking-list"></div>
+                </section>
+            </div>
+        </section>
+
+        <section id="view-bookings" class="admin-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Manage bookings</h2>
+                    <p>Review booking dates, status, customer, type, and booking time.</p>
+                </div>
+            </div>
+            <div id="adminAllBookings" class="admin-booking-list"></div>
+            <p id="adminBookingsEmpty" class="admin-muted" hidden>No bookings have been made yet.</p>
+        </section>
+
+        <section id="view-services" class="admin-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Manage services</h2>
+                    <p>Add or update hotel, transport, and travel listings.</p>
+                </div>
+            </div>
+            <div class="admin-services-layout">
+                <form id="serviceForm" class="admin-panel admin-service-form">
+                    <h3 id="serviceFormTitle">Add a service</h3>
+                    <label>Service type
+                        <select id="serviceCategory" required>
+                            <option value="hotel">Hotel</option>
+                            <option value="transport">Transport</option>
+                            <option value="travel">Travel</option>
+                        </select>
+                    </label>
+                    <label>Name
+                        <input id="serviceName" required maxlength="120">
+                    </label>
+                    <label>Country
+                        <input id="serviceCountry" required maxlength="100" value="Sri Lanka">
+                    </label>
+                    <label>Location
+                        <input id="serviceLocation" required maxlength="160">
+                    </label>
+                    <label>Rating
+                        <input id="serviceRating" type="number" min="0" max="5" step="0.1" required value="5">
+                    </label>
+                    <label>Price (LKR)
+                        <input id="servicePrice" required maxlength="60" placeholder="LKR 18,500">
+                    </label>
+                    <label>Image URL
+                        <input id="serviceImage" type="url" required maxlength="1000" placeholder="https://...">
+                    </label>
+                    <label>Description
+                        <textarea id="serviceDescription" rows="4" required maxlength="4000"></textarea>
+                    </label>
+                    <label>Facilities / highlights (one per line)
+                        <textarea id="serviceFacilities" rows="4"></textarea>
+                    </label>
+                    <p id="serviceFormError" class="admin-error" role="alert" hidden></p>
+                    <div class="admin-form-actions">
+                        <button id="serviceSaveButton" class="admin-primary-button" type="submit">Add service</button>
+                        <button id="serviceCancelEdit" class="admin-secondary-button" type="button" hidden>Cancel edit</button>
+                    </div>
+                </form>
+                <div id="adminServices" class="admin-service-list"></div>
+            </div>
+        </section>
+
+        <section id="view-users" class="admin-view" hidden>
+            <div class="admin-section-heading">
+                <div>
+                    <h2>User management</h2>
+                    <p>Review accounts and assign USER or ADMIN access.</p>
+                </div>
+            </div>
+            <div id="adminUsers" class="admin-user-list"></div>
+            <p id="adminUsersEmpty" class="admin-muted" hidden>No user accounts found.</p>
+        </section>
+    </main>
+
+    <p id="adminAccessMessage" class="admin-access-message" role="status">Checking administrator access...</p>
+
+    <script src="../js/catalog-data.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

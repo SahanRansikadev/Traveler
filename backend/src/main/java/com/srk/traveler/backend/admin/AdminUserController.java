@@ -1,0 +1,84 @@
+package com.srk.traveler.backend.admin;
+
+import com.srk.traveler.backend.auth.SessionUserResolver;
+import com.srk.traveler.backend.user.User;
+import com.srk.traveler.backend.user.UserRepository;
+import com.srk.traveler.backend.user.UserRole;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
+import java.util.Locale;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/admin/users")
+public class AdminUserController {
+
+    private final UserRepository userRepository;
+    private final SessionUserResolver sessionUserResolver;
+
+    public AdminUserController(UserRepository userRepository, SessionUserResolver sessionUserResolver) {
+        this.userRepository = userRepository;
+        this.sessionUserResolver = sessionUserResolver;
+    }
+
+    @GetMapping
+    @Transactional(readOnly = true)
+    public UsersResponse list(HttpServletRequest request) {
+        sessionUserResolver.requireAdmin(request);
+        return new UsersResponse(userRepository.findAll().stream()
+                .map(UserSummary::from)
+                .toList());
+    }
+
+    @PatchMapping("/{id}/role")
+    @Transactional
+    public UserSummary updateRole(
+            @PathVariable Long id,
+            @RequestBody(required = false) RoleRequest request,
+            HttpServletRequest servletRequest
+    ) {
+        sessionUserResolver.requireAdmin(servletRequest);
+        if (request == null || request.role() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose an account role.");
+        }
+
+        UserRole requestedRole;
+        try {
+            requestedRole = UserRole.valueOf(request.role().trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose USER or ADMIN.");
+        }
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+        if (user.getRole() == UserRole.ADMIN
+                && requestedRole == UserRole.USER
+                && userRepository.countByRole(UserRole.ADMIN) <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The last administrator cannot be demoted.");
+        }
+
+        user.setRole(requestedRole);
+        return UserSummary.from(userRepository.save(user));
+    }
+
+    public record RoleRequest(String role) {
+    }
+
+    public record UserSummary(Long id, String name, String email, String role) {
+        static UserSummary from(User user) {
+            return new UserSummary(user.getId(), user.getName(), user.getEmail(), user.getRole().name());
+        }
+    }
+
+    public record UsersResponse(List<UserSummary> users) {
+    }
+
+}
