@@ -50,7 +50,7 @@ class AdminUserControllerTests {
     }
 
     @Test
-    void administratorCanPromoteAUserToAgent() {
+    void administratorCanPromoteAUserToAgentWithoutAssigningServices() {
         User administrator = authService.register("Administrator", "admin@example.com", "password123");
         administrator.setRole(UserRole.ADMIN);
         userRepository.save(administrator);
@@ -60,16 +60,16 @@ class AdminUserControllerTests {
 
         AdminUserController.UserSummary result = adminUserController.updateRole(
                 user.getId(),
-                new AdminUserController.RoleRequest("AGENT", java.util.List.of("hotel", "travel")),
+                new AdminUserController.RoleRequest("AGENT"),
                 request
         );
 
         assertEquals("AGENT", result.role());
-        assertEquals(java.util.List.of("hotel", "travel"), result.serviceTypes());
+        assertEquals(java.util.List.of(), result.serviceTypes());
     }
 
     @Test
-    void agentPromotionRequiresAtLeastOneServiceType() {
+    void agentPromotionDoesNotCreateAnAgencyBeforeApproval() {
         User administrator = authService.register("Administrator", "admin@example.com", "password123");
         administrator.setRole(UserRole.ADMIN);
         userRepository.save(administrator);
@@ -77,17 +77,14 @@ class AdminUserControllerTests {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.getSession(true).setAttribute(SessionUserResolver.USER_ID_ATTRIBUTE, administrator.getId());
 
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
-                () -> adminUserController.updateRole(
-                        user.getId(),
-                        new AdminUserController.RoleRequest("AGENT", java.util.List.of()),
-                        request
-                )
+        AdminUserController.UserSummary result = adminUserController.updateRole(
+                user.getId(),
+                new AdminUserController.RoleRequest("AGENT"),
+                request
         );
 
-        assertEquals(400, exception.getStatusCode().value());
-        assertEquals(UserRole.USER, userRepository.findById(user.getId()).orElseThrow().getRole());
+        assertEquals("AGENT", result.role());
+        assertEquals(java.util.List.of(), result.serviceTypes());
     }
 
     @Test

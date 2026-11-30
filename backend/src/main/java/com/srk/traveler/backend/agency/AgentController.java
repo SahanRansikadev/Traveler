@@ -44,24 +44,31 @@ public class AgentController {
     @GetMapping
     @Transactional
     public AgentDashboardResponse dashboard(HttpServletRequest request) {
-        Agency agency = requireAgency(request);
+        User agent = sessionUserResolver.requireAgent(request);
+        Agency agency = agencyService.findOptionalForAgent(agent.getId()).orElse(null);
         return new AgentDashboardResponse(
-                AgencyProfile.from(agency),
-                catalogService.listForAgency(agency.getId()).stream()
+                agent.getName(),
+                agent.getEmail(),
+                agency == null ? null : AgencyProfile.from(agency),
+                agency == null ? List.of() : catalogService.listForAgency(agency.getId()).stream()
                         .filter(service -> agency.getServiceTypes().contains(service.getCategory()))
                         .toList(),
-                bookingService.listForAgency(agency.getId(), agency.getServiceTypes())
+                agency == null ? List.of() : bookingService.listForAgency(agency.getId(), agency.getServiceTypes()),
+                agencyService.serviceRequestsForAgent(agent.getId()).stream()
+                        .map(AgentServiceRequestSummary::from)
+                        .toList()
         );
     }
 
-    @PutMapping("/profile")
+    @PostMapping("/service-requests")
+    @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public AgencyProfile updateProfile(
-            @RequestBody(required = false) AgencyService.AgentProfileRequest profile,
+    public AgentServiceRequestSummary submitServiceRequest(
+            @RequestBody(required = false) AgencyService.AgentServiceRequestRequest serviceRequest,
             HttpServletRequest request
     ) {
         User agent = sessionUserResolver.requireAgent(request);
-        return AgencyProfile.from(agencyService.updateAgentProfile(agent.getId(), profile));
+        return AgentServiceRequestSummary.from(agencyService.submitServiceRequest(agent.getId(), serviceRequest));
     }
 
     @PostMapping("/services")
@@ -132,9 +139,45 @@ public class AgentController {
     }
 
     public record AgentDashboardResponse(
+            String agentName,
+            String agentEmail,
             AgencyProfile agency,
             List<ServiceListing> services,
-            List<BookingService.BookingResponse> bookings
+            List<BookingService.BookingResponse> bookings,
+            List<AgentServiceRequestSummary> serviceRequests
     ) {
+    }
+
+    public record AgentServiceRequestSummary(
+            Long id,
+            Long agentUserId,
+            String agentName,
+            String agentEmail,
+            String companyName,
+            String registrationName,
+            String phone,
+            String location,
+            String description,
+            List<String> serviceTypes,
+            String status,
+            java.time.Instant createdAt
+    ) {
+        static AgentServiceRequestSummary from(AgentServiceRequest serviceRequest) {
+            User agent = serviceRequest.getAgent();
+            return new AgentServiceRequestSummary(
+                    serviceRequest.getId(),
+                    agent.getId(),
+                    agent.getName(),
+                    agent.getEmail(),
+                    serviceRequest.getCompanyName(),
+                    serviceRequest.getRegistrationName(),
+                    serviceRequest.getPhone(),
+                    serviceRequest.getLocation(),
+                    serviceRequest.getDescription(),
+                    serviceRequest.getServiceTypes(),
+                    serviceRequest.getStatus().name(),
+                    serviceRequest.getCreatedAt()
+            );
+        }
     }
 }
