@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card payment | Traveler</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/catalog.css">
+</head>
+<body>
+    <main class="flow-main">
+        <a id="paymentBack" class="flow-back" href="../../index.html">← Back to checkout</a>
+        <h1>Card payment</h1>
+        <p class="flow-muted">This demo does not transmit or save card information. Use the test details shown below.</p>
+        <section id="paymentLayout" class="flow-layout" hidden>
+            <form id="paymentForm" class="flow-panel">
+                <div class="payment-card-preview" aria-label="Card preview">
+                    <p class="payment-card-brand">TRAVELER</p>
+                    <p id="cardPreviewNumber" class="payment-card-number">4242 4242 4242 4242</p>
+                    <div class="payment-card-bottom">
+                        <span><small>Card holder</small><span id="cardPreviewName">YOUR NAME</span></span>
+                        <span><small>Expires</small><span id="cardPreviewExpiry">12/30</span></span>
+                    </div>
+                </div>
+                <div class="payment-fields">
+                    <label>Cardholder name
+                        <input id="cardName" class="flow-input" required maxlength="30" placeholder="John Smith" autocomplete="cc-name">
+                    </label>
+                    <label>Card number
+                        <input id="cardNumber" class="flow-input" required inputmode="numeric" placeholder="4242 4242 4242 4242" pattern="[0-9 ]{19}" title="Enter 4242 4242 4242 4242" autocomplete="cc-number">
+                    </label>
+                    <div class="payment-split">
+                        <label>Expiry
+                            <input id="cardExpiry" class="flow-input" required inputmode="numeric" placeholder="12/30" pattern="[0-9]{2}/[0-9]{2}" autocomplete="cc-exp">
+                        </label>
+                        <label>CVV
+                            <input id="cardCvv" class="flow-input" required type="password" inputmode="numeric" minlength="3" maxlength="3" placeholder="123" autocomplete="cc-csc">
+                        </label>
+                    </div>
+                </div>
+                <p id="paymentError" class="flow-error" role="alert" hidden></p>
+                <button id="paymentSubmit" class="flow-primary" type="submit">Confirm payment</button>
+            </form>
+            <aside class="flow-summary">
+                <img id="paymentItemImage" src="" alt="">
+                <h2 id="paymentItemName"></h2>
+                <p id="paymentItemLocation" class="catalog-location"></p>
+                <div class="flow-summary-row">
+                    <span>Starting price</span>
+                    <strong id="paymentPrice"></strong>
+                </div>
+                <p id="paymentReference" class="flow-summary-note"></p>
+            </aside>
+        </section>
+        <section id="paymentNotFound" class="booking-not-found" hidden>
+            <h2>Booking not found</h2>
+            <a class="flow-back" href="../../index.html">Return home</a>
+        </section>
+    </main>
+    <script src="../../js/catalog-data.js"></script>
+    <script src="../../js/card-transaction.js"></script>
+</body>
+</html>

@@ -46,7 +46,9 @@
                 book your transport and plan the whole trip, all in one place.
             </p>
             <div class="auth-hero-buttons">
-                <a href="../signup/index.html" class="auth-hero-primary">Get started</a>
+                <a href="index.html?redirect=../plan-booking/index.html"
+                   class="auth-hero-primary auth-booking-link"
+                   data-booking-url="../plan-booking/index.html">Get started</a>
                 <a href="../index.html#services" class="auth-hero-secondary">See what Traveler does</a>
             </div>
         </section>
@@ -110,7 +112,7 @@
         <p class="auth-switch">
             Do not have an account?
 
-            <a href="../signup/index.html">
+            <a href="../signup/index.html?redirect=../plan-booking/index.html">
                 Sign up
             </a>
         </p>
@@ -121,6 +123,7 @@
 </main>
 
 <script src="../js/script.js"></script>
+<script src="../js/navigation.js"></script>
 <script src="../js/auth.js"></script>
 
 </body>
