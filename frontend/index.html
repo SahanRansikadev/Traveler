@@ -6,9 +6,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Traveler</title>
+    <title>Traveler | Explore Sri Lanka Your Way</title>
 
     <meta name="description" content="Book hotels and transport and plan your whole Sri Lankan trip in one place.">
+    <meta name="theme-color" content="#0e7181">
+    <meta property="og:title" content="Traveler | Explore Sri Lanka Your Way">
+    <meta property="og:description" content="Discover stays, transport and trip planning for your Sri Lankan journey.">
 
     <link rel="stylesheet" href="css/style.css">
 
@@ -83,6 +86,7 @@
 
         <div class="hero-content">
 
+            <p class="hero-eyebrow"><span aria-hidden="true"></span> SRI LANKA, YOUR WAY</p>
             <h1><span id="typing-text"></span><span class="cursor"></span></h1>
 
             <p>
@@ -107,6 +111,32 @@
 
     </section>
 
+    <section class="home-highlights" aria-label="Travel with Traveler">
+        <div class="highlights-container">
+            <article class="highlight-item">
+                <span class="highlight-number">01</span>
+                <div>
+                    <h2>Find your stay</h2>
+                    <p>Browse places to stay for every stop.</p>
+                </div>
+            </article>
+            <article class="highlight-item">
+                <span class="highlight-number">02</span>
+                <div>
+                    <h2>Plan each route</h2>
+                    <p>Bring your transport into the journey.</p>
+                </div>
+            </article>
+            <article class="highlight-item">
+                <span class="highlight-number">03</span>
+                <div>
+                    <h2>Keep it together</h2>
+                    <p>Manage trip details in one place.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
 
     <!-- ABOUT SECTION -->
     <section id="about" class="about section-container home-light-section">
@@ -123,6 +153,7 @@
 
         <div class="about-content">
 
+            <p class="section-eyebrow">A BETTER WAY TO EXPLORE</p>
             <h2>About Traveler</h2>
 
             <p>
@@ -263,6 +294,7 @@
                 <div class="destination-overlay"></div>
 
                 <div class="destination-info">
+                    <span class="destination-region">HILL COUNTRY</span>
                     <h3>Ella</h3>
                     <p>Misty mountains, scenic train rides and tea estates.</p>
                 </div>
@@ -281,6 +313,7 @@
                 <div class="destination-overlay"></div>
 
                 <div class="destination-info">
+                    <span class="destination-region">CULTURAL TRIANGLE</span>
                     <h3>Sigiriya</h3>
                     <p>Ancient history and wide views from Lion Rock.</p>
                 </div>
@@ -299,6 +332,7 @@
                 <div class="destination-overlay"></div>
 
                 <div class="destination-info">
+                    <span class="destination-region">SOUTH COAST</span>
                     <h3>Galle</h3>
                     <p>Coastal charm, historic streets and golden beaches.</p>
                 </div>
@@ -371,10 +405,18 @@
         </div>
     </footer>
 
+    <dialog class="auth-modal" id="auth-modal" aria-label="Sign in or create an account">
+        <iframe
+            id="auth-modal-frame"
+            title="Traveler account form"
+            src="about:blank"
+        ></iframe>
+    </dialog>
 
     <!-- JAVASCRIPT -->
     <script src="js/script.js"></script>
     <script src="js/navigation.js"></script>
+    <script src="js/home-auth-modal.js"></script>
 
 </body>
 </html>

@@ -9,55 +9,25 @@
 
     <link rel="stylesheet" href="../css/auth.css">
     <link rel="stylesheet" href="../css/light-theme.css">
+    <script>
+        if (new URLSearchParams(window.location.search).get("modal") === "1") {
+            document.documentElement.classList.add("auth-embedded");
+        }
+    </script>
 </head>
-<body class="light-theme">
+<body class="light-theme auth-card-page">
 
 <main class="auth-page">
 
-    <div class="auth-background" aria-hidden="true">
-        <div class="auth-slide hero-slide active"
-            style="background-image:url('https://res.cloudinary.com/dt2xaqo32/image/upload/v1793453480/3558149_latkif.jpg')">
-        </div>
-        <div class="auth-slide hero-slide"
-            style="background-image:url('https://res.cloudinary.com/dt2xaqo32/image/upload/v1793454699/454952-sri-lanka-wallpaper_hl4gwv.jpg')">
-        </div>
-        <div class="auth-slide hero-slide"
-            style="background-image:url('https://res.cloudinary.com/dt2xaqo32/image/upload/v1793513222/Gemini_Generated_Image_aygsx2aygsx2aygs_eiuy8b.jpg')">
-        </div>
-        <div class="auth-slide hero-slide"
-            style="background-image:url('https://res.cloudinary.com/dt2xaqo32/image/upload/v1793544504/5d0ff2b4b6e6857f1e14ebf3b4fa1cd912f578b6a641a0e3d8271cfc5e1c891c_yoshoy.avif')">
-        </div>
-        <div class="auth-overlay"></div>
-    </div>
-
-    <header class="auth-header">
-        <a href="../index.html" class="auth-home-logo">Traveler</a>
-        <nav class="auth-nav" aria-label="Account">
-            <a href="../signin/index.html?redirect=../plan-booking/index.html" class="auth-nav-button">Sign in</a>
-            <a href="index.html" class="auth-nav-button" aria-current="page">Sign up</a>
-        </nav>
-    </header>
-
     <div class="auth-content">
-        <section class="auth-intro" aria-label="Traveler introduction">
-            <h1><span id="typing-text"></span><span class="cursor" aria-hidden="true"></span></h1>
-            <p>
-                Traveler is a Sri Lanka travel platform where you book your hotel,
-                book your transport and plan the whole trip, all in one place.
-            </p>
-            <div class="auth-hero-buttons">
-                <a href="#signupForm" class="auth-hero-primary">Get started</a>
-                <a href="../index.html#services" class="auth-hero-secondary">See what Traveler does</a>
-            </div>
-        </section>
 
-    <section class="auth-card">
+        <section class="auth-card" aria-labelledby="authTitle">
 
         <a href="../index.html" class="auth-close" aria-label="Close">
             &times;
         </a>
 
-        <h1 class="auth-title">Create account</h1>
+        <h1 class="auth-title" id="authTitle">Create account</h1>
 
         <p class="auth-description">
             Create an account and plan hotels, transport and trips in one place.
@@ -127,7 +97,6 @@
 
 </main>
 
-<script src="../js/script.js"></script>
 <script src="../js/auth.js"></script>
 
 </body>
