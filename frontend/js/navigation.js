@@ -4,7 +4,6 @@ const authNavigationApiUrl = window.TRAVELER_API_BASE_URL ||
 const signinButtons = document.getElementById("nav-auth");
 const accountMenu = document.getElementById("nav-account");
 const accountName = document.getElementById("nav-user-name");
-const adminLink = document.getElementById("nav-admin");
 const signoutButton = document.getElementById("nav-signout");
 
 async function loadNavigationSession() {
@@ -25,9 +24,6 @@ async function loadNavigationSession() {
             accountName.textContent = session.name;
             signinButtons.hidden = true;
             accountMenu.hidden = false;
-            if (adminLink && session.role === "ADMIN") {
-                adminLink.hidden = false;
-            }
         }
     } catch (error) {
         console.error("Could not load the signed-in user.", error);
@@ -70,7 +66,13 @@ bookingLinks.forEach((link) => {
 
             const session = await response.json();
             if (session.authenticated) {
-                window.location.assign(new URL(link.dataset.bookingUrl, window.location.href));
+                const destination = session.role === "ADMIN"
+                    ? "../admin/index.html"
+                    : session.role === "USER" ? "../booking/index.html" : null;
+                if (!destination) {
+                    throw new Error("The server returned an invalid account role.");
+                }
+                window.location.assign(new URL(destination, window.location.href));
                 return;
             }
         } catch (error) {
