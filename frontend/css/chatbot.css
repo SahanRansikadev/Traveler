@@ -190,6 +190,27 @@
     text-align: center;
 }
 
+html[data-theme="light"] .traveler-chat-panel {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-fg);
+}
+
+html[data-theme="light"] .traveler-chat-message-assistant {
+    border-color: var(--color-line);
+    background: var(--color-base);
+}
+
+html[data-theme="light"] .traveler-chat-form {
+    border-top-color: var(--color-line);
+}
+
+html[data-theme="light"] .traveler-chat-form input {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-fg);
+}
+
 @media (max-width: 480px) {
     .traveler-chat {
         right: 16px;
