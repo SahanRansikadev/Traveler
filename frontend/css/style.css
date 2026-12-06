@@ -88,7 +88,7 @@ h1, h2, h3 {
 /* NAVBAR */
 
 .navbar {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
@@ -105,12 +105,11 @@ h1, h2, h3 {
     justify-content: space-between;
     align-items: center;
     gap: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid var(--color-control);
     border-radius: 999px;
-    background: transparent;
-    color: #fff;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: #fff;
+    color: #000;
+    box-shadow: 0 8px 24px rgba(13, 49, 68, 0.1);
 }
 
 .logo {
@@ -122,7 +121,7 @@ h1, h2, h3 {
 
 .logo:hover,
 .nav-links a:hover {
-    color: #9ce4e1;
+    color: var(--color-ocean-deep);
 }
 
 .nav-links {
@@ -140,8 +139,8 @@ h1, h2, h3 {
 }
 
 .nav-button {
-    background: #42c2bb;
-    color: #073a4a;
+    background: var(--color-seafoam);
+    color: #000;
     padding: 8px 20px;
     border-radius: 30px;
     font-size: 14px;
@@ -168,7 +167,7 @@ h1, h2, h3 {
 .nav-user-name {
     max-width: 180px;
     overflow: hidden;
-    color: white;
+    color: #000;
     font-size: 14px;
     font-weight: 700;
     text-overflow: ellipsis;
@@ -176,28 +175,28 @@ h1, h2, h3 {
 }
 
 .nav-account-link {
-    color: white;
+    color: #000;
     font-size: 13px;
 }
 
 .nav-account-link:hover {
-    color: #9ce4e1;
+    color: var(--color-ocean-deep);
 }
 
 .nav-signout {
     padding: 8px 14px;
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--color-line);
     border-radius: 999px;
     background: transparent;
-    color: white;
+    color: #000;
     cursor: pointer;
     font: inherit;
     font-size: 13px;
 }
 
 .nav-signout:hover {
-    border-color: #9ce4e1;
-    color: #9ce4e1;
+    border-color: var(--color-ocean);
+    color: var(--color-ocean-deep);
 }
 
 .nav-signout:disabled {
@@ -212,10 +211,10 @@ h1, h2, h3 {
 
 .nav-signin {
     background: transparent;
-    color: #fff;
+    color: #000;
     padding: 8px 20px;
     border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.36);
+    border: 1px solid var(--color-line);
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
@@ -225,14 +224,19 @@ h1, h2, h3 {
 }
 
 .nav-signin:hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
+    background: var(--color-seafoam);
+    color: var(--color-ocean-deep);
 }
 
 .nav-button:hover,
 .primary-button:hover {
     background: var(--color-ocean-deep);
     color: #fff;
+}
+
+.nav-button:hover {
+    background: var(--color-seafoam);
+    color: var(--color-ocean-deep);
 }
 
 
